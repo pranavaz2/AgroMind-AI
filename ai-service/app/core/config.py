@@ -1,42 +1,53 @@
 import json
+import os
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+
+def get_bool_env(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
-class Settings(BaseSettings):
-    """Runtime settings loaded from environment variables or .env."""
+def get_int_env(name: str, default: int) -> int:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        return default
 
-    app_name: str = "AgroMind AI Prediction Service"
-    app_env: str = "development"
-    api_prefix: str = "/api/v1"
-    host: str = "0.0.0.0"
-    port: int = 8000
-    cors_origins: str = Field(
-        default="http://localhost:3000,http://localhost:8081,http://localhost:19006",
-        description="Comma-separated frontend origins allowed to call the API.",
+
+@dataclass(frozen=True)
+class Settings:
+    """Runtime settings loaded from environment variables."""
+
+    app_name: str = os.getenv("APP_NAME", "AgroMind AI Prediction Service")
+    app_env: str = os.getenv("APP_ENV", "development")
+    api_prefix: str = os.getenv("API_PREFIX", "/api/v1")
+    host: str = os.getenv("HOST", "0.0.0.0")
+    port: int = get_int_env("PORT", 8000)
+    cors_origins: str = os.getenv(
+        "CORS_ORIGINS",
+        "http://localhost:3000,http://localhost:8081,http://localhost:19006",
     )
 
-    ai_model_path: Path = Path("models/leaf_disease_model.keras")
-    ai_class_names_path: Path = Path("models/class_names.json")
-    ai_model_metadata_path: Path = Path("models/model_metadata.json")
-    ai_class_names: str = Field(
-        default="Tomato___healthy,Tomato___Early_blight,Tomato___Late_blight,Apple___Apple_scab,Corn___Common_rust",
-        description="Comma-separated labels matching the model output order.",
+    ai_model_path: Path = Path(os.getenv("AI_MODEL_PATH", "models/leaf_disease_model.keras"))
+    ai_class_names_path: Path = Path(os.getenv("AI_CLASS_NAMES_PATH", "models/class_names.json"))
+    ai_model_metadata_path: Path = Path(os.getenv("AI_MODEL_METADATA_PATH", "models/model_metadata.json"))
+    ai_class_names: str = os.getenv(
+        "AI_CLASS_NAMES",
+        "Healthy,Early Blight,Late Blight,Leaf Spot,Rust",
     )
-    image_size: int = 224
-    max_image_bytes: int = 8 * 1024 * 1024
-    top_k_predictions: int = 5
-    enable_model_warmup: bool = True
-    enable_demo_fallback: bool = True
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-    )
+    image_size: int = get_int_env("IMAGE_SIZE", 224)
+    max_image_bytes: int = get_int_env("MAX_IMAGE_BYTES", 8 * 1024 * 1024)
+    top_k_predictions: int = get_int_env("TOP_K_PREDICTIONS", 5)
+    enable_model_warmup: bool = get_bool_env("ENABLE_MODEL_WARMUP", True)
+    enable_demo_fallback: bool = get_bool_env("ENABLE_DEMO_FALLBACK", True)
 
     @property
     def class_names(self) -> list[str]:

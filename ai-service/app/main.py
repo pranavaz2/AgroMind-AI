@@ -35,6 +35,15 @@ app.include_router(health_routes.router, prefix=settings.api_prefix)
 app.include_router(prediction_routes.router, prefix=settings.api_prefix)
 
 
+def health_payload():
+    return {
+        "success": True,
+        "service": "agromind-ai-service",
+        "status": "healthy",
+        "api_prefix": settings.api_prefix,
+    }
+
+
 @app.get("/")
 async def root():
     return {
@@ -42,3 +51,13 @@ async def root():
         "message": "AgroMind AI Prediction Service is running.",
         "docs": "/docs",
     }
+
+
+@app.get("/health")
+async def health():
+    return health_payload()
+
+
+@app.get("/api/v1/health")
+async def prefixed_health():
+    return health_payload()

@@ -2,7 +2,7 @@ const dotenv = require('dotenv');
 
 dotenv.config();
 
-const requiredEnv = ['DATABASE_URL', 'JWT_SECRET', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'GEMINI_API_KEY'];
+const requiredEnv = ['DATABASE_URL', 'JWT_SECRET'];
 
 requiredEnv.forEach((key) => {
   if (!process.env[key]) {
@@ -21,7 +21,13 @@ const env = {
   cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
   cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
+  hasCloudinaryConfig: Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME &&
+    process.env.CLOUDINARY_API_KEY &&
+    process.env.CLOUDINARY_API_SECRET
+  ),
   geminiApiKey: process.env.GEMINI_API_KEY,
+  hasGeminiConfig: Boolean(process.env.GEMINI_API_KEY),
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000',
   aiProvider: process.env.AI_PROVIDER || 'auto',
   aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS) || 30000,

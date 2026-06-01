@@ -23,6 +23,8 @@
 const { GoogleGenAI } = require('@google/genai');
 const env = require('./env');
 
-const genAI = new GoogleGenAI({ apiKey: env.geminiApiKey });
+const genAI = env.hasGeminiConfig
+  ? new GoogleGenAI({ apiKey: env.geminiApiKey })
+  : null;
 
 module.exports = genAI;

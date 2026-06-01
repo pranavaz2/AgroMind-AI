@@ -32,6 +32,10 @@ async function uploadImage(fileBuffer, { folder, publicId, userId } = {}) {
     throw new AppError('No file data provided.', 400);
   }
 
+  if (!cloudinary.config().cloud_name || !cloudinary.config().api_key || !cloudinary.config().api_secret) {
+    throw new AppError('Cloudinary is not configured on the server.', 503);
+  }
+
   return new Promise((resolve, reject) => {
     // Cloudinary's `upload_stream` accepts a writable stream.
     const uploadStream = cloudinary.uploader.upload_stream(

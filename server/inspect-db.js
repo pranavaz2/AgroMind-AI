@@ -1,59 +1,68 @@
 const { Client } = require('pg');
 require('dotenv').config();
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) {
-  console.error("DATABASE_URL is not set.");
-  process.exit(1);
+function shouldUseSsl(connectionString) {
+  return !/localhost|127\.0\.0\.1|sslmode=disable/i.test(connectionString);
 }
 
-const client = new Client({
-  connectionString,
-  ssl: connectionString.includes('neon.tech') ? { rejectUnauthorized: false } : undefined
-});
+async function main() {
+  const connectionString = process.env.DATABASE_URL;
 
-async function run() {
-  try {
-    await client.connect();
-    console.log("=== DB SCHEMA DIAGNOSTIC ===");
-    
-    // 1. List all tables
-    const tablesRes = await client.query(`
-      SELECT table_name 
-      FROM information_schema.tables 
-      WHERE table_schema = 'public' 
-      ORDER BY table_name;
-    `);
-    console.log("Tables in DB:", tablesRes.rows.map(r => r.table_name));
-
-    // 2. List all user-defined types (enums)
-    const typesRes = await client.query(`
-      SELECT t.typname as type_name, string_agg(e.enumlabel, ', ') as enum_values
-      FROM pg_type t 
-      JOIN pg_enum e ON t.oid = e.enumtypid  
-      GROUP BY t.typname;
-    `);
-    console.log("Enums in DB:");
-    typesRes.rows.forEach(r => {
-      console.log(`- ${r.type_name}: [${r.enum_values}]`);
-    });
-
-    // 3. List prisma migrations history
-    const migrationsRes = await client.query(`
-      SELECT id, migration_name, rolled_back_at, started_at, finished_at 
-      FROM _prisma_migrations 
-      ORDER BY started_at;
-    `);
-    console.log("Prisma migrations history:");
-    migrationsRes.rows.forEach(r => {
-      console.log(`- ${r.migration_name}: started_at=${r.started_at}, finished_at=${r.finished_at || 'FAILED/IN_PROGRESS'}`);
-    });
-
-  } catch (err) {
-    console.error("Diagnostic error:", err);
-  } finally {
-    await client.end();
+  if (!connectionString) {
+    console.log('DATABASE_URL is not set; skipping database inspection.');
+    return;
   }
+
+  const client = new Client({
+    connectionString,
+    ssl: shouldUseSsl(connectionString) ? { rejectUnauthorized: false } : undefined,
+  });
+
+  await client.connect();
+
+  const tables = await client.query(`
+    SELECT table_name
+    FROM information_schema.tables
+    WHERE table_schema = 'public'
+    ORDER BY table_name
+  `);
+
+  const types = await client.query(`
+    SELECT t.typname AS type_name, string_agg(e.enumlabel, ', ' ORDER BY e.enumsortorder) AS enum_values
+    FROM pg_type t
+    JOIN pg_enum e ON t.oid = e.enumtypid
+    GROUP BY t.typname
+    ORDER BY t.typname
+  `);
+
+  const migrations = await client.query(`
+    SELECT migration_name, started_at, finished_at, rolled_back_at
+    FROM _prisma_migrations
+    ORDER BY started_at
+  `);
+
+  console.log('=== DB SCHEMA DIAGNOSTIC ===');
+  console.log('Tables in DB:', tables.rows.map((row) => row.table_name));
+  console.log('Enums in DB:');
+  for (const row of types.rows) {
+    console.log(`- ${row.type_name}: [${row.enum_values}]`);
+  }
+  console.log('Prisma migrations history:');
+
+  for (const row of migrations.rows) {
+    const status = row.rolled_back_at
+      ? `rolled_back_at=${row.rolled_back_at}`
+      : row.finished_at
+        ? `finished_at=${row.finished_at}`
+        : 'finished_at=FAILED/IN_PROGRESS';
+
+    console.log(`- ${row.migration_name}: started_at=${row.started_at}, ${status}`);
+  }
+
+  await client.end();
 }
 
-run();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
