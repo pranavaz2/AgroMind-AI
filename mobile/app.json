@@ -46,11 +46,15 @@
     "plugins": [
       "expo-secure-store",
       "expo-location",
-      "expo-notifications"
+      "expo-notifications",
+      "expo-asset",
+      "expo-localization",
+      "expo-font",
+      "expo-audio"
     ],
     "extra": {
       "eas": {
-        "projectId": "2275904a-6607-450f-8019-c21e05a424c1"
+        "projectId": "agromind-ai-local"
       }
     }
   }

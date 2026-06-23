@@ -24,6 +24,7 @@
 
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';
+import Constants from 'expo-constants';
 
 import { Platform } from 'react-native';
 
@@ -35,6 +36,17 @@ const getBaseUrl = () => {
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL;
   }
+
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    Constants.manifest2?.extra?.expoClient?.hostUri ||
+    Constants.manifest?.debuggerHost;
+  const host = hostUri?.split(':')?.[0];
+
+  if (host && host !== 'localhost' && host !== '127.0.0.1') {
+    return `http://${host}:5000/api/v1`;
+  }
+
   return Platform.OS === 'android'
     ? 'http://10.0.2.2:5000/api/v1'
     : 'http://localhost:5000/api/v1';

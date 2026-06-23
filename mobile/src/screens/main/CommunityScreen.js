@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
   Modal,
@@ -21,6 +22,7 @@ import {
   addCommunityComment,
   createCommunityPost,
   getCommunityFeed,
+  getPostComments,
   markQuestionResolved,
   toggleCommunityLike,
 } from '../../services/communityService';
@@ -29,6 +31,12 @@ const FILTERS = [
   { id: 'ALL', label: 'All', icon: 'albums-outline' },
   { id: 'QUESTION', label: 'Questions', icon: 'help-circle-outline' },
   { id: 'POST', label: 'Posts', icon: 'leaf-outline' },
+];
+
+const SORT_OPTIONS = [
+  { id: 'LATEST', label: 'Latest', icon: 'time-outline' },
+  { id: 'MOST_LIKED', label: 'Most Liked', icon: 'heart-outline' },
+  { id: 'UNANSWERED', label: 'Unanswered', icon: 'help-circle-outline' },
 ];
 
 function timeAgo(value) {
@@ -58,6 +66,10 @@ export default function CommunityScreen() {
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [commentDrafts, setCommentDrafts] = useState({});
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('LATEST');
+  const [expandedComments, setExpandedComments] = useState({});
+  const [postComments, setPostComments] = useState({});
   const [composer, setComposer] = useState({
     type: 'POST',
     title: '',
@@ -68,6 +80,25 @@ export default function CommunityScreen() {
   });
 
   const feedParams = useMemo(() => ({ type: filter }), [filter]);
+
+  const filteredPosts = useMemo(() => {
+    let result = [...posts];
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(p =>
+        p.body?.toLowerCase().includes(q) ||
+        p.title?.toLowerCase().includes(q) ||
+        p.cropName?.toLowerCase().includes(q) ||
+        (p.author?.fullName || '').toLowerCase().includes(q)
+      );
+    }
+    if (sortBy === 'MOST_LIKED') {
+      result = [...result].sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
+    } else if (sortBy === 'UNANSWERED') {
+      result = result.filter(p => p.type === 'QUESTION' && (p.commentCount || 0) === 0);
+    }
+    return result;
+  }, [posts, search, sortBy]);
 
   const loadFeed = useCallback(async ({ refresh = false } = {}) => {
     if (refresh) setIsRefreshing(true);
@@ -103,8 +134,8 @@ export default function CommunityScreen() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      aspect: [4, 3],
-      quality: 0.82,
+      aspect: [1, 1],
+      quality: 0.88,
     });
 
     if (!result.canceled) {
@@ -113,6 +144,15 @@ export default function CommunityScreen() {
   }
 
   async function submitPost() {
+    // Validate before submitting
+    if (!composer.body.trim()) {
+      Alert.alert('Missing content', 'Please write something before posting.');
+      return;
+    }
+    if (composer.type === 'QUESTION' && !composer.title.trim()) {
+      Alert.alert('Missing title', 'Please add a short question title.');
+      return;
+    }
     setIsSubmitting(true);
     try {
       const data = await createCommunityPost(composer);
@@ -126,6 +166,8 @@ export default function CommunityScreen() {
         imageUri: null,
       });
       setIsComposerOpen(false);
+    } catch {
+      Alert.alert('Post failed', 'Could not publish your post. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -159,22 +201,40 @@ export default function CommunityScreen() {
     const body = commentDrafts[postId]?.trim();
     if (!body) return;
 
-    const data = await addCommunityComment(postId, body);
-    setCommentDrafts((current) => ({ ...current, [postId]: '' }));
-    setPosts((current) => current.map((post) => (
-      post.id === postId
-        ? {
-            ...post,
-            commentCount: post.commentCount + 1,
-            recentComments: [data.comment, ...(post.recentComments || [])].slice(0, 2),
-          }
-        : post
-    )));
+    try {
+      const data = await addCommunityComment(postId, body);
+      setCommentDrafts((current) => ({ ...current, [postId]: '' }));
+      setPosts((current) => current.map((post) => (
+        post.id === postId
+          ? {
+              ...post,
+              commentCount: post.commentCount + 1,
+              recentComments: [data.comment, ...(post.recentComments || [])].slice(0, 2),
+            }
+          : post
+      )));
+    } catch {
+      Alert.alert('Comment failed', 'Could not send your comment. Please try again.');
+    }
   }
 
   async function handleResolve(post) {
     const data = await markQuestionResolved(post.id, !post.isResolved);
     setPosts((current) => current.map((item) => (item.id === post.id ? data.post : item)));
+  }
+
+  async function handleExpandComments(postId) {
+    if (expandedComments[postId]) {
+      setExpandedComments(c => ({ ...c, [postId]: false }));
+      return;
+    }
+    try {
+      const data = await getPostComments(postId);
+      setPostComments(c => ({ ...c, [postId]: data.comments || [] }));
+    } catch {
+      // fallback: expand with recentComments already loaded
+    }
+    setExpandedComments(c => ({ ...c, [postId]: true }));
   }
 
   function renderPost({ item }) {
@@ -247,12 +307,33 @@ export default function CommunityScreen() {
           ) : null}
         </View>
 
-        {(item.recentComments || []).map((comment) => (
+        {(expandedComments[item.id]
+          ? (postComments[item.id] || item.recentComments || [])
+          : (item.recentComments || [])
+        ).map((comment) => (
           <View key={comment.id} style={styles.commentBubble}>
             <Text style={styles.commentAuthor}>{comment.author?.fullName || 'Farmer'}</Text>
             <Text style={styles.commentText}>{comment.body}</Text>
           </View>
         ))}
+        {item.commentCount > 2 && (
+          <TouchableOpacity
+            style={styles.viewAllComments}
+            onPress={() => handleExpandComments(item.id)}
+            activeOpacity={0.75}
+          >
+            <Ionicons
+              name={expandedComments[item.id] ? 'chevron-up-outline' : 'chevron-down-outline'}
+              size={14}
+              color={theme.colors.primary}
+            />
+            <Text style={styles.viewAllCommentsText}>
+              {expandedComments[item.id]
+                ? 'Hide comments'
+                : `View all ${item.commentCount} comments`}
+            </Text>
+          </TouchableOpacity>
+        )}
 
         <View style={styles.commentInputRow}>
           <TextInput
@@ -273,7 +354,7 @@ export default function CommunityScreen() {
   return (
     <ScreenContainer padded={false}>
       <FlatList
-        data={posts}
+        data={filteredPosts}
         keyExtractor={(item) => item.id}
         renderItem={renderPost}
         onEndReached={loadMore}
@@ -293,6 +374,26 @@ export default function CommunityScreen() {
               </TouchableOpacity>
             </View>
 
+            {/* Search bar */}
+            <View style={styles.searchContainer}>
+              <Ionicons name="search-outline" size={17} color={theme.colors.textMuted} />
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Search posts, crops, farmers..."
+                placeholderTextColor={theme.colors.textSoft}
+                style={styles.searchInput}
+                returnKeyType="search"
+                clearButtonMode="while-editing"
+              />
+              {search.length > 0 && (
+                <TouchableOpacity onPress={() => setSearch('')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                  <Ionicons name="close-circle" size={16} color={theme.colors.textMuted} />
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Type filters */}
             <View style={styles.filterRow}>
               {FILTERS.map((item) => {
                 const active = filter === item.id;
@@ -305,6 +406,24 @@ export default function CommunityScreen() {
                   >
                     <Ionicons name={item.icon} size={15} color={active ? theme.colors.background : theme.colors.textMuted} />
                     <Text style={[styles.filterText, active && styles.filterTextActive]}>{item.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            {/* Sort options */}
+            <View style={styles.sortRow}>
+              {SORT_OPTIONS.map((opt) => {
+                const active = sortBy === opt.id;
+                return (
+                  <TouchableOpacity
+                    key={opt.id}
+                    style={[styles.sortChip, active && styles.sortChipActive]}
+                    onPress={() => setSortBy(opt.id)}
+                    activeOpacity={0.82}
+                  >
+                    <Ionicons name={opt.icon} size={13} color={active ? theme.colors.primary : theme.colors.textSoft} />
+                    <Text style={[styles.sortChipText, active && styles.sortChipTextActive]}>{opt.label}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -464,10 +583,56 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.primary,
     ...theme.shadows.glow,
   },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.lg,
+    paddingHorizontal: theme.spacing.md,
+    height: 44,
+    borderRadius: theme.radius.round,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+  },
+  searchInput: {
+    flex: 1,
+    color: theme.colors.text,
+    fontSize: theme.typography.size.md,
+  },
   filterRow: {
     flexDirection: 'row',
     gap: theme.spacing.xs,
-    marginTop: theme.spacing.lg,
+    marginTop: theme.spacing.md,
+  },
+  sortRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.xs,
+    marginTop: theme.spacing.sm,
+  },
+  sortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: 5,
+    borderRadius: theme.radius.round,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+  },
+  sortChipActive: {
+    backgroundColor: theme.colors.primaryGlow,
+    borderColor: theme.colors.primaryDark,
+  },
+  sortChipText: {
+    color: theme.colors.textSoft,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.semibold,
+  },
+  sortChipTextActive: {
+    color: theme.colors.primary,
+    fontWeight: theme.typography.weight.bold,
   },
   filterChip: {
     flexDirection: 'row',
@@ -625,6 +790,18 @@ const styles = StyleSheet.create({
     color: theme.colors.background,
     fontSize: theme.typography.size.xs,
     fontWeight: theme.typography.weight.black,
+  },
+  viewAllComments: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: theme.spacing.sm,
+    alignSelf: 'flex-start',
+  },
+  viewAllCommentsText: {
+    color: theme.colors.primary,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.bold,
   },
   commentBubble: {
     marginTop: theme.spacing.sm,

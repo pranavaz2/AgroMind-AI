@@ -1,9 +1,17 @@
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Alert, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import ScreenContainer from '../../components/ScreenContainer';
 import ConfidenceVisualization from '../../components/ConfidenceVisualization';
+import SmartAlerts from '../../components/result/SmartAlerts';
+import SeverityMeter from '../../components/result/SeverityMeter';
+import ProgressionRiskCard from '../../components/result/ProgressionRiskCard';
+import TreatmentTabs from '../../components/result/TreatmentTabs';
+import RecoveryTimeline from '../../components/result/RecoveryTimeline';
 import { theme } from '../../constants/theme';
+import { createCommunityPost } from '../../services/communityService';
+import { getProgressionRisk, getOrganicTreatments, getChemicalTreatments, getRecoveryTimeline, getSmartAlerts } from '../../services/diseaseInsights';
 
 const severityColors = {
   None: theme.colors.success,
@@ -83,6 +91,52 @@ export default function ResultScreen({ navigation, route }) {
   const predictionTimeMs = analysis.predictionTimeMs;
 
   const sevColor = severityColors[severity] || theme.colors.warning;
+
+  // ── Disease Intelligence (derived locally from analysis) ─────────────
+  const diseaseCategory = analysis.category || analysis.diseaseCategory || 'unknown';
+  const smartAlerts = getSmartAlerts({
+    diseaseName,
+    category: diseaseCategory,
+    severity,
+    confidence: rawConfidence,
+    isHealthy,
+  });
+  const progressionRisk = getProgressionRisk(diseaseCategory, severity);
+  const organicTreatments = getOrganicTreatments(diseaseCategory);
+  const chemicalTreatments = getChemicalTreatments(diseaseCategory);
+  const recoveryTimeline = getRecoveryTimeline(diseaseCategory, severity);
+
+  // Share to community
+  const [shareVisible, setShareVisible] = useState(false);
+  const [shareText, setShareText] = useState('');
+  const [isSharing, setIsSharing] = useState(false);
+
+  const defaultShareBody = isHealthy
+    ? `My ${scan.cropName || 'crop'} looks healthy! AI detected "${diseaseName}" with ${confidence} confidence. Grateful for a healthy field!`
+    : `Found "${diseaseName}" in my ${scan.cropName || 'crop'} with ${confidence} confidence (Severity: ${severity}). Has anyone dealt with this before? Looking for advice.`;
+
+  async function handleShareToCommunity() {
+    if (!shareText.trim()) {
+      Alert.alert('Empty message', 'Please write something before sharing.');
+      return;
+    }
+    setIsSharing(true);
+    try {
+      await createCommunityPost({
+        type: isHealthy ? 'POST' : 'QUESTION',
+        title: isHealthy ? '' : `Help: ${diseaseName} detected in my crop`,
+        body: shareText,
+        cropName: scan.cropName || analysis.cropName || '',
+        imageUri: imageUri || null,
+      });
+      setShareVisible(false);
+      Alert.alert('Posted!', 'Your scan result has been shared with the farming community.');
+    } catch {
+      Alert.alert('Share failed', 'Could not share to community. Please try again.');
+    } finally {
+      setIsSharing(false);
+    }
+  }
 
   return (
     <ScreenContainer padded={false}>
@@ -193,6 +247,21 @@ export default function ResultScreen({ navigation, route }) {
           sourceLabel={sourceLabel}
         />
 
+        {/* ── Smart Alerts ── */}
+        {!isHealthy && <SmartAlerts alerts={smartAlerts} />}
+
+        {/* ── Severity Meter ── */}
+        <SeverityMeter severity={severity} confidence={rawConfidence} />
+
+        {/* ── Disease Progression Risk ── */}
+        {!isHealthy && (
+          <ProgressionRiskCard
+            level={progressionRisk.level}
+            description={progressionRisk.description}
+            stages={progressionRisk.stages}
+          />
+        )}
+
         {/* Symptoms */}
         {symptoms.length > 0 && (
           <InfoSection icon="eye-outline" title="Symptoms observed" iconColor={theme.colors.warning}>
@@ -214,12 +283,43 @@ export default function ResultScreen({ navigation, route }) {
           </InfoSection>
         )}
 
+        {/* ── Organic vs Chemical Treatment Tabs ── */}
+        {!isHealthy && (
+          <TreatmentTabs
+            organic={organicTreatments}
+            chemical={chemicalTreatments}
+          />
+        )}
+
         {/* Prevention */}
         {prevention.length > 0 && (
           <InfoSection icon="shield-checkmark-outline" title="Prevention tips" iconColor={theme.colors.success}>
             <NumberedList items={prevention} />
           </InfoSection>
         )}
+
+        {/* ── Recovery Timeline ── */}
+        {!isHealthy && (
+          <RecoveryTimeline
+            minDays={recoveryTimeline.minDays}
+            maxDays={recoveryTimeline.maxDays}
+            milestones={recoveryTimeline.milestones}
+            category={diseaseCategory}
+          />
+        )}
+
+        {/* Share to Community button */}
+        <TouchableOpacity
+          onPress={() => {
+            setShareText(defaultShareBody);
+            setShareVisible(true);
+          }}
+          activeOpacity={0.85}
+          style={styles.shareButton}
+        >
+          <Ionicons name="people-outline" size={18} color={theme.colors.primary} />
+          <Text style={styles.shareButtonText}>Share to Community</Text>
+        </TouchableOpacity>
 
         {/* Scan again button */}
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.85} style={styles.scanAgainOuter}>
@@ -234,6 +334,76 @@ export default function ResultScreen({ navigation, route }) {
           </LinearGradient>
         </TouchableOpacity>
       </ScrollView>
+
+      {/* Share Modal */}
+      <Modal
+        visible={shareVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShareVisible(false)}
+      >
+        <View style={styles.shareBackdrop}>
+          <View style={styles.shareSheet}>
+            <View style={styles.shareSheetHeader}>
+              <Text style={styles.shareSheetTitle}>Share to Community</Text>
+              <TouchableOpacity style={styles.shareSheetClose} onPress={() => setShareVisible(false)}>
+                <Ionicons name="close" size={18} color={theme.colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            {/* Disease tag */}
+            <View style={styles.shareTag}>
+              <Ionicons
+                name={isHealthy ? 'checkmark-circle' : 'alert-circle'}
+                size={14}
+                color={isHealthy ? theme.colors.success : theme.colors.danger}
+              />
+              <Text style={styles.shareTagText}>{diseaseName}</Text>
+              <View style={styles.shareTagDivider} />
+              <Text style={styles.shareTagConfidence}>{confidence} match</Text>
+            </View>
+
+            <TextInput
+              value={shareText}
+              onChangeText={setShareText}
+              multiline
+              style={styles.shareTextInput}
+              placeholderTextColor={theme.colors.textSoft}
+              placeholder="Add a message to your community..."
+              textAlignVertical="top"
+            />
+
+            {imageUri && (
+              <View style={styles.shareImageNote}>
+                <Ionicons name="image-outline" size={14} color={theme.colors.textMuted} />
+                <Text style={styles.shareImageNoteText}>Leaf image will be included</Text>
+              </View>
+            )}
+
+            <TouchableOpacity
+              style={styles.shareSubmitButton}
+              onPress={handleShareToCommunity}
+              disabled={isSharing}
+              activeOpacity={0.85}
+            >
+              <LinearGradient
+                colors={[theme.colors.primary, theme.colors.primaryDark]}
+                style={StyleSheet.absoluteFill}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              />
+              {isSharing ? (
+                <ActivityIndicator size="small" color={theme.colors.background} />
+              ) : (
+                <Ionicons name="paper-plane" size={17} color={theme.colors.background} />
+              )}
+              <Text style={styles.shareSubmitText}>
+                {isSharing ? 'Posting...' : 'Post to Community'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </ScreenContainer>
   );
 }
@@ -557,9 +727,131 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
 
+  // ── Share button ──
+  shareButton: {
+    marginTop: theme.spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.sm,
+    height: theme.layout.buttonHeight,
+    borderRadius: theme.radius.md,
+    borderWidth: 1.5,
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.primaryGlow,
+  },
+  shareButtonText: {
+    color: theme.colors.primary,
+    fontSize: theme.typography.size.base,
+    fontWeight: theme.typography.weight.heavy,
+    letterSpacing: theme.typography.letterSpacing.wide,
+  },
+
+  // ── Share Modal ──
+  shareBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: theme.colors.overlay,
+  },
+  shareSheet: {
+    padding: theme.spacing.lg,
+    paddingBottom: theme.spacing.xxxl,
+    borderTopLeftRadius: theme.radius.xl,
+    borderTopRightRadius: theme.radius.xl,
+    backgroundColor: theme.colors.backgroundElevated,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  shareSheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: theme.spacing.lg,
+  },
+  shareSheetTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.xl,
+    fontWeight: theme.typography.weight.black,
+  },
+  shareSheetClose: {
+    width: 36,
+    height: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 18,
+    backgroundColor: theme.colors.surface,
+  },
+  shareTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    alignSelf: 'flex-start',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
+    borderRadius: theme.radius.round,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    marginBottom: theme.spacing.md,
+  },
+  shareTagText: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontWeight: theme.typography.weight.black,
+  },
+  shareTagDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: theme.colors.border,
+  },
+  shareTagConfidence: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.semibold,
+  },
+  shareTextInput: {
+    minHeight: 120,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    color: theme.colors.text,
+    fontSize: theme.typography.size.md,
+    lineHeight: theme.typography.lineHeight.md,
+  },
+  shareImageNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    marginTop: theme.spacing.sm,
+  },
+  shareImageNoteText: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.semibold,
+  },
+  shareSubmitButton: {
+    marginTop: theme.spacing.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.sm,
+    height: theme.layout.buttonHeight,
+    borderRadius: theme.radius.md,
+    overflow: 'hidden',
+    ...theme.shadows.glow,
+  },
+  shareSubmitText: {
+    color: theme.colors.background,
+    fontSize: theme.typography.size.base,
+    fontWeight: theme.typography.weight.heavy,
+    letterSpacing: theme.typography.letterSpacing.wide,
+  },
+
   // ── Scan again ──
   scanAgainOuter: {
-    marginTop: theme.spacing.xl,
+    marginTop: theme.spacing.md,
     borderRadius: theme.radius.md,
     overflow: 'hidden',
     ...theme.shadows.glow,
@@ -578,3 +870,4 @@ const styles = StyleSheet.create({
     letterSpacing: theme.typography.letterSpacing.wide,
   },
 });
+

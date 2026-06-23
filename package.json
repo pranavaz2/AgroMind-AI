@@ -1,0 +1,15 @@
+{
+  "name": "agromind-ai-monorepo",
+  "version": "1.0.0",
+  "description": "Root package for starting AgroMind AI services locally.",
+  "scripts": {
+    "start": "concurrently \"npm.cmd run start:server\" \"npm.cmd run start:ai\" \"npm.cmd run start:mobile\"",
+    "start:server": "npm.cmd --prefix server run dev",
+    "start:ai": "cd ai-service && .venv\\Scripts\\python run.py",
+    "start:mobile": "npm.cmd --prefix mobile start -- --port 8081 --non-interactive",
+    "install:all": "npm.cmd install && npm.cmd install --prefix server && npm.cmd install --prefix mobile"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

@@ -28,8 +28,8 @@ export default function ScanScreen({ navigation }) {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
-        aspect: [4, 3],
-        quality: 0.85,
+        aspect: [1, 1],
+        quality: 0.9,
       });
       if (!result.canceled) setSelectedImage(result.assets[0]);
     } catch {
@@ -50,8 +50,8 @@ export default function ScanScreen({ navigation }) {
       setIsPickingImage(true);
       const result = await ImagePicker.launchCameraAsync({
         allowsEditing: true,
-        aspect: [4, 3],
-        quality: 0.85,
+        aspect: [1, 1],
+        quality: 0.9,
       });
       if (!result.canceled) setSelectedImage(result.assets[0]);
     } catch {

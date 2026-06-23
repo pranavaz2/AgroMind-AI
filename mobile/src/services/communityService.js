@@ -61,3 +61,8 @@ export async function markQuestionResolved(postId, isResolved = true) {
   const response = await apiClient.patch(`/community/${postId}/resolve`, { isResolved });
   return response.data.data;
 }
+
+export async function getPostComments(postId) {
+  const response = await apiClient.get(`/community/${postId}/comments`);
+  return response.data.data;
+}

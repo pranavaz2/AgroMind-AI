@@ -88,7 +88,7 @@ export default function BottomTabNavigator() {
     [MAIN_ROUTES.HOME]: t('tabs.home'),
     [MAIN_ROUTES.SCAN]: t('tabs.scan'),
     [MAIN_ROUTES.HISTORY]: t('tabs.history'),
-    [MAIN_ROUTES.COMMUNITY]: 'Community',
+    [MAIN_ROUTES.COMMUNITY]: t('tabs.community'),
     [MAIN_ROUTES.ASSISTANT]: t('tabs.assistant'),
     [MAIN_ROUTES.PROFILE]: t('tabs.profile'),
   };
@@ -98,6 +98,7 @@ export default function BottomTabNavigator() {
       initialRouteName={MAIN_ROUTES.HOME}
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarHideOnKeyboard: true,
 
         // ── Colors ──
         tabBarActiveTintColor: theme.colors.primary,

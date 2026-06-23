@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -10,12 +11,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Audio } from 'expo-av';
+import { useAudioRecorder, AudioModule, RecordingPresets } from 'expo-audio';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Speech from 'expo-speech';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   askTextAssistant,
   askVoiceAssistant,
@@ -54,17 +56,50 @@ function createWelcomeMessage() {
 }
 
 export default function AssistantScreen() {
+  const { currentLanguage } = useLanguage();
+
+  const mapCodeToLanguage = (code) => {
+    if (code === 'ml') return 'malayalam';
+    if (code === 'hi') return 'hindi';
+    return 'english';
+  };
+
   const listRef = useRef(null);
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const [messages, setMessages] = useState([createWelcomeMessage()]);
   const [conversationId, setConversationId] = useState(null);
   const [input, setInput] = useState('');
   const [location, setLocation] = useState(null);
-  const [recording, setRecording] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
   const [isThinking, setIsThinking] = useState(false);
   const [isSpeakingId, setIsSpeakingId] = useState(null);
   const [error, setError] = useState('');
-  const [language, setLanguage] = useState('english');
+  const [language, setLanguage] = useState(mapCodeToLanguage(currentLanguage));
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    setLanguage(mapCodeToLanguage(currentLanguage));
+  }, [currentLanguage]);
+
+  useEffect(() => {
+    const showSubscription = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const hideSubscription = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
+  const composerBottomPadding = isKeyboardVisible
+    ? theme.spacing.sm
+    : theme.layout.tabBarHeight + theme.spacing.xs;
 
   useEffect(() => {
     async function restore() {
@@ -85,9 +120,8 @@ export default function AssistantScreen() {
 
     return () => {
       Speech.stop();
-      if (recording) recording.stopAndUnloadAsync().catch(() => {});
     };
-  }, [recording]);
+  }, []);
 
   useEffect(() => {
     requestAnimationFrame(() => {
@@ -134,24 +168,19 @@ export default function AssistantScreen() {
 
   async function startRecording() {
     setError('');
-    const permission = await Audio.requestPermissionsAsync();
-    if (!permission.granted) {
+    const status = await AudioModule.requestRecordingPermissionsAsync();
+    if (!status.granted) {
       setError('Allow microphone permission to ask by voice.');
       return;
     }
 
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: true,
-      playsInSilentModeIOS: true,
-    });
-
-    const result = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-    setRecording(result.recording);
+    recorder.prepareToRecordAsync();
+    recorder.record();
     setIsRecording(true);
   }
 
   async function stopRecording() {
-    if (!recording) return;
+    if (!isRecording) return;
 
     setIsRecording(false);
     setIsThinking(true);
@@ -161,9 +190,8 @@ export default function AssistantScreen() {
     ]);
 
     try {
-      await recording.stopAndUnloadAsync();
-      const uri = recording.getURI();
-      setRecording(null);
+      await recorder.stop();
+      const uri = recorder.uri;
       if (!uri) throw new Error('Recording file was not created.');
 
       const data = await askVoiceAssistant({ audioUri: uri, location, conversationId });
@@ -334,7 +362,7 @@ export default function AssistantScreen() {
           </View>
         ) : null}
 
-        <View style={styles.composerWrap}>
+        <View style={[styles.composerWrap, { paddingBottom: composerBottomPadding }]}>
           <LinearGradient
             colors={[theme.colors.surface, theme.colors.backgroundElevated]}
             style={StyleSheet.absoluteFill}

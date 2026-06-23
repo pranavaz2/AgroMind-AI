@@ -454,4 +454,77 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     letterSpacing: theme.typography.letterSpacing.wide,
   },
+
+  // ── Language Modal Styles ──
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: theme.spacing.lg,
+    backgroundColor: theme.colors.overlay || 'rgba(0,0,0,0.6)',
+  },
+  languageModal: {
+    padding: theme.spacing.lg,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.backgroundElevated,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.lg,
+  },
+  languageModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
+  },
+  languageModalTitleBlock: {
+    flex: 1,
+  },
+  languageModalTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.lg,
+    fontWeight: theme.typography.weight.black,
+  },
+  languageModalSub: {
+    marginTop: 3,
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.sm,
+  },
+  modalCloseButton: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 17,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+  },
+  languageList: {
+    gap: theme.spacing.sm,
+  },
+  languageRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+  },
+  languageRowActive: {
+    backgroundColor: theme.colors.primaryGlow,
+    borderColor: theme.colors.primary,
+  },
+  languageNativeName: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.md,
+    fontWeight: theme.typography.weight.heavy,
+  },
+  languageLabel: {
+    marginTop: 2,
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.xs,
+  },
 });

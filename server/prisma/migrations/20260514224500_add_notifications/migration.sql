@@ -1,11 +1,16 @@
-CREATE TYPE "NotificationType" AS ENUM (
-  'WEATHER_ALERT',
-  'DISEASE_ALERT',
-  'FARMING_REMINDER',
-  'SCAN_COMPLETION'
-);
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'NotificationType') THEN
+        CREATE TYPE "NotificationType" AS ENUM (
+            'WEATHER_ALERT',
+            'DISEASE_ALERT',
+            'FARMING_REMINDER',
+            'SCAN_COMPLETION'
+        );
+    END IF;
+END$$;
 
-CREATE TABLE "notification_tokens" (
+CREATE TABLE IF NOT EXISTS "notification_tokens" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
   "token" TEXT NOT NULL,
   "platform" TEXT,
@@ -18,7 +23,7 @@ CREATE TABLE "notification_tokens" (
   CONSTRAINT "notification_tokens_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "notifications" (
+CREATE TABLE IF NOT EXISTS "notifications" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
   "user_id" UUID NOT NULL,
   "type" "NotificationType" NOT NULL,
@@ -32,7 +37,7 @@ CREATE TABLE "notifications" (
   CONSTRAINT "notifications_pkey" PRIMARY KEY ("id")
 );
 
-CREATE TABLE "farming_reminders" (
+CREATE TABLE IF NOT EXISTS "farming_reminders" (
   "id" UUID NOT NULL DEFAULT gen_random_uuid(),
   "user_id" UUID NOT NULL,
   "title" TEXT NOT NULL,
@@ -48,19 +53,26 @@ CREATE TABLE "farming_reminders" (
   CONSTRAINT "farming_reminders_pkey" PRIMARY KEY ("id")
 );
 
-CREATE UNIQUE INDEX "notification_tokens_token_key" ON "notification_tokens"("token");
-CREATE INDEX "notification_tokens_user_id_idx" ON "notification_tokens"("user_id");
-CREATE INDEX "notifications_user_id_created_at_idx" ON "notifications"("user_id", "created_at");
-CREATE INDEX "farming_reminders_user_id_scheduled_for_idx" ON "farming_reminders"("user_id", "scheduled_for");
+CREATE UNIQUE INDEX IF NOT EXISTS "notification_tokens_token_key" ON "notification_tokens"("token");
+CREATE INDEX IF NOT EXISTS "notification_tokens_user_id_idx" ON "notification_tokens"("user_id");
+CREATE INDEX IF NOT EXISTS "notifications_user_id_created_at_idx" ON "notifications"("user_id", "created_at");
+CREATE INDEX IF NOT EXISTS "farming_reminders_user_id_scheduled_for_idx" ON "farming_reminders"("user_id", "scheduled_for");
 
-ALTER TABLE "notification_tokens"
-  ADD CONSTRAINT "notification_tokens_user_id_fkey"
-  FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-ALTER TABLE "notifications"
-  ADD CONSTRAINT "notifications_user_id_fkey"
-  FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-ALTER TABLE "farming_reminders"
-  ADD CONSTRAINT "farming_reminders_user_id_fkey"
-  FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'notification_tokens_user_id_fkey') THEN
+        ALTER TABLE "notification_tokens"
+            ADD CONSTRAINT "notification_tokens_user_id_fkey"
+            FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'notifications_user_id_fkey') THEN
+        ALTER TABLE "notifications"
+            ADD CONSTRAINT "notifications_user_id_fkey"
+            FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'farming_reminders_user_id_fkey') THEN
+        ALTER TABLE "farming_reminders"
+            ADD CONSTRAINT "farming_reminders_user_id_fkey"
+            FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    END IF;
+END$$;

@@ -33,6 +33,7 @@ mobile/dist/
 mobile/web-build/
 mobile/android/
 mobile/ios/
+mobile/node
 
 # ── Backend Orchestrator (Node.js & Prisma) ──
 server/build/
@@ -47,6 +48,7 @@ __pycache__/
 .pytest_cache/
 .coverage
 ai-service/data/
+ai-service/dataset/
 ai-service/models/checkpoints/
 ai-service/models/logs/
 ai-service/models/*.keras

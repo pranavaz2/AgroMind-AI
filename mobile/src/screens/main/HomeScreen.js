@@ -17,24 +17,25 @@ import ScreenContainer from '../../components/ScreenContainer';
 import { MAIN_ROUTES } from '../../constants/routes';
 import { theme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { getUserScans } from '../../services/scanService';
 import { getUserFarms } from '../../services/farmService';
 import { getCurrentWeather } from '../../services/weatherService';
 import { getStoredLocation, saveCurrentLocation, saveManualLocation } from '../../services/locationService';
 import { scheduleWeatherAlerts, triggerBackendWeatherAlerts } from '../../services/notificationService';
 
-function getGreeting() {
+function getGreetingKey() {
   const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < 12) return 'home.greetingMorning';
+  if (hour < 17) return 'home.greetingAfternoon';
+  return 'home.greetingEvening';
 }
 
 const quickActions = [
-  { id: 'scan', icon: 'scan', label: 'Scan Leaf', color: theme.colors.primary, route: MAIN_ROUTES.SCAN },
-  { id: 'history', icon: 'time-outline', label: 'History', color: theme.colors.info, route: MAIN_ROUTES.HISTORY },
-  { id: 'tips', icon: 'bulb-outline', label: 'Farm Tips', color: theme.colors.warning },
-  { id: 'weather', icon: 'partly-sunny-outline', label: 'Weather', color: theme.colors.success },
+  { id: 'scan', icon: 'scan', labelKey: 'home.scanLeaf', color: theme.colors.primary, route: MAIN_ROUTES.SCAN },
+  { id: 'history', icon: 'time-outline', labelKey: 'home.history', color: theme.colors.info, route: MAIN_ROUTES.HISTORY },
+  { id: 'tips', icon: 'bulb-outline', labelKey: 'home.farmTips', color: theme.colors.warning },
+  { id: 'weather', icon: 'partly-sunny-outline', labelKey: 'home.weather', color: theme.colors.success },
 ];
 
 function getWeatherIcon(condition = '') {
@@ -57,7 +58,8 @@ function getWeatherAccent(weather) {
 
 export default function HomeScreen({ navigation }) {
   const { user } = useAuth();
-  const firstName = user?.fullName?.split(' ')[0] || 'Farmer';
+  const { t } = useLanguage();
+  const firstName = user?.fullName?.split(' ')[0] || t('common.farmer');
   const [recentScans, setRecentScans] = useState([]);
   const [stats, setStats] = useState({ scans: 0, farms: 0 });
   const [isLoading, setIsLoading] = useState(true);
@@ -191,7 +193,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.eyebrow}>AgroMind AI</Text>
-            <Text style={styles.greeting}>{getGreeting()},</Text>
+            <Text style={styles.greeting}>{t(getGreetingKey())},</Text>
             <Text style={styles.name}>{firstName} 👋</Text>
           </View>
           <View style={styles.avatarBox}>
@@ -221,9 +223,9 @@ export default function HomeScreen({ navigation }) {
                   <Ionicons name="sparkles" size={12} color={theme.colors.primary} />
                   <Text style={styles.ctaBadgeText}>AI Powered</Text>
                 </View>
-                <Text style={styles.ctaTitle}>Scan a crop disease</Text>
+                <Text style={styles.ctaTitle}>{t('home.scanCtaTitle')}</Text>
                 <Text style={styles.ctaSubtitle}>
-                  Capture a leaf image and get instant AI diagnosis with treatment recommendations.
+                  {t('home.scanCtaSub')}
                 </Text>
               </View>
               <View style={styles.ctaIconContainer}>
@@ -235,7 +237,7 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.ctaButtonRow}>
               <View style={styles.ctaButton}>
                 <Ionicons name="scan" size={18} color={theme.colors.background} />
-                <Text style={styles.ctaButtonText}>Quick Scan</Text>
+                <Text style={styles.ctaButtonText}>{t('home.quickScan')}</Text>
               </View>
             </View>
           </LinearGradient>
@@ -253,7 +255,7 @@ export default function HomeScreen({ navigation }) {
               <View style={[styles.quickActionIcon, { backgroundColor: `${action.color}15` }]}>
                 <Ionicons name={action.icon} size={22} color={action.color} />
               </View>
-              <Text style={styles.quickActionLabel}>{action.label}</Text>
+              <Text style={styles.quickActionLabel}>{t(action.labelKey)}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -269,13 +271,13 @@ export default function HomeScreen({ navigation }) {
 
           <View style={styles.weatherTopRow}>
             <View style={styles.weatherTitleBlock}>
-              <Text style={styles.weatherLabel}>Live farm weather</Text>
+              <Text style={styles.weatherLabel}>{t('home.liveWeather')}</Text>
               <Text style={styles.weatherLocation}>
-                {weather?.location?.name || 'Current field location'}
+                {weather?.location?.name || t('home.currentFieldLocation')}
               </Text>
               {farmLocation && (
                 <Text style={styles.weatherLocationMeta}>
-                  {farmLocation.source === 'manual' ? 'Manual location' : 'GPS location'}
+                  {farmLocation.source === 'manual' ? t('home.manualLocation') : t('home.gpsLocation')}
                   {farmLocation.accuracy ? ` - ${farmLocation.accuracy}m accuracy` : ''}
                 </Text>
               )}
@@ -297,7 +299,7 @@ export default function HomeScreen({ navigation }) {
           {isWeatherLoading ? (
             <View style={styles.weatherLoading}>
               <ActivityIndicator color={theme.colors.primary} />
-              <Text style={styles.weatherMuted}>Getting live weather...</Text>
+              <Text style={styles.weatherMuted}>{t('home.gettingWeather')}</Text>
             </View>
           ) : weatherError ? (
             <View style={styles.weatherErrorBox}>
@@ -324,17 +326,17 @@ export default function HomeScreen({ navigation }) {
               <View style={styles.weatherMetricGrid}>
                 <View style={styles.weatherMetric}>
                   <Ionicons name="water-outline" size={16} color={theme.colors.info} />
-                  <Text style={styles.weatherMetricLabel}>Humidity</Text>
+                  <Text style={styles.weatherMetricLabel}>{t('home.humidity')}</Text>
                   <Text style={styles.weatherMetricValue}>{weather.humidity}%</Text>
                 </View>
                 <View style={styles.weatherMetric}>
                   <Ionicons name="thermometer-outline" size={16} color={theme.colors.warning} />
-                  <Text style={styles.weatherMetricLabel}>Feels</Text>
+                  <Text style={styles.weatherMetricLabel}>{t('home.feels')}</Text>
                   <Text style={styles.weatherMetricValue}>{weather.feelsLike}{'\u00B0C'}</Text>
                 </View>
                 <View style={styles.weatherMetric}>
                   <Ionicons name="rainy-outline" size={16} color={theme.colors.info} />
-                  <Text style={styles.weatherMetricLabel}>Rain</Text>
+                  <Text style={styles.weatherMetricLabel}>{t('home.rain')}</Text>
                   <Text style={styles.weatherMetricValue}>{weather.rainLastHour} mm</Text>
                 </View>
               </View>
@@ -362,7 +364,7 @@ export default function HomeScreen({ navigation }) {
               <View style={styles.locationControlRow}>
                 <TouchableOpacity style={styles.locationControlButton} onPress={handleUseGpsLocation} activeOpacity={0.82}>
                   <Ionicons name="navigate-outline" size={16} color={theme.colors.primary} />
-                  <Text style={styles.locationControlText}>Use GPS</Text>
+                  <Text style={styles.locationControlText}>{t('home.useGps')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.locationControlButton}
@@ -370,7 +372,7 @@ export default function HomeScreen({ navigation }) {
                   activeOpacity={0.82}
                 >
                   <Ionicons name="create-outline" size={16} color={theme.colors.info} />
-                  <Text style={styles.locationControlText}>Set manually</Text>
+                  <Text style={styles.locationControlText}>{t('home.setManually')}</Text>
                 </TouchableOpacity>
               </View>
             </>
@@ -387,8 +389,8 @@ export default function HomeScreen({ navigation }) {
             <View style={styles.locationModal}>
               <View style={styles.locationModalHeader}>
                 <View>
-                  <Text style={styles.locationModalTitle}>Farm location</Text>
-                  <Text style={styles.locationModalSub}>{farmLocation?.label || 'No saved location'}</Text>
+                  <Text style={styles.locationModalTitle}>{t('home.farmLocation')}</Text>
+                  <Text style={styles.locationModalSub}>{farmLocation?.label || t('home.noSavedLocation')}</Text>
                 </View>
                 <TouchableOpacity
                   style={styles.modalCloseButton}
@@ -404,16 +406,16 @@ export default function HomeScreen({ navigation }) {
                   <Ionicons name="navigate" size={19} color={theme.colors.primary} />
                 </View>
                 <View style={styles.gpsLocationTextBlock}>
-                  <Text style={styles.gpsLocationTitle}>Auto detect with GPS</Text>
-                  <Text style={styles.gpsLocationSub}>Precise device location</Text>
+                  <Text style={styles.gpsLocationTitle}>{t('home.autoDetectGps')}</Text>
+                  <Text style={styles.gpsLocationSub}>{t('home.preciseGps')}</Text>
                 </View>
               </TouchableOpacity>
 
-              <Text style={styles.manualLocationLabel}>Manual location</Text>
+              <Text style={styles.manualLocationLabel}>{t('home.manualLocation')}</Text>
               <TextInput
                 value={manualLocationQuery}
                 onChangeText={setManualLocationQuery}
-                placeholder="Enter village, city, or district"
+                placeholder={t('home.enterLocationPlaceholder')}
                 placeholderTextColor={theme.colors.textSoft}
                 autoCapitalize="words"
                 style={styles.manualLocationInput}
@@ -433,7 +435,7 @@ export default function HomeScreen({ navigation }) {
                 ) : (
                   <Ionicons name="checkmark" size={18} color={theme.colors.background} />
                 )}
-                <Text style={styles.saveLocationButtonText}>Save location</Text>
+                <Text style={styles.saveLocationButtonText}>{t('home.saveLocation')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -445,16 +447,16 @@ export default function HomeScreen({ navigation }) {
               <Ionicons name="sparkles" size={22} color={theme.colors.info} />
             </View>
             <View style={styles.assistantTextBlock}>
-              <Text style={styles.assistantTitle}>AI Assistant</Text>
+              <Text style={styles.assistantTitle}>{t('home.aiAssistant')}</Text>
               <Text style={styles.assistantSub}>
-                Ask about symptoms, treatments, or prevention tips for your crops.
+                {t('home.aiAssistantSub')}
               </Text>
             </View>
           </View>
           <View style={styles.assistantChips}>
-            {['Treatment tips', 'Watering guide', 'Pest control'].map((chip) => (
+            {['home.treatmentTips', 'home.wateringGuide', 'home.pestControl'].map((chip) => (
               <View key={chip} style={styles.chip}>
-                <Text style={styles.chipText}>{chip}</Text>
+                <Text style={styles.chipText}>{t(chip)}</Text>
               </View>
             ))}
           </View>
@@ -462,9 +464,9 @@ export default function HomeScreen({ navigation }) {
 
         {/* Recent scans */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent scans</Text>
+          <Text style={styles.sectionTitle}>{t('home.recentScans')}</Text>
           <TouchableOpacity>
-            <Text style={styles.sectionAction}>View all</Text>
+            <Text style={styles.sectionAction}>{t('home.viewAll')}</Text>
           </TouchableOpacity>
         </View>
 

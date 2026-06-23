@@ -1,7 +1,11 @@
 [
-  "Potato - Early blight",
-  "Potato - healthy",
-  "Tomato - Early blight",
-  "Tomato - Late blight",
-  "Tomato - healthy"
+  "Lemon___Anthracnose",
+  "Lemon___Bacterial_Blight",
+  "Lemon___Citrus_Canker",
+  "Lemon___Curl_Virus",
+  "Lemon___Deficiency_Leaf",
+  "Lemon___Dry_Leaf",
+  "Lemon___Healthy_Leaf",
+  "Lemon___Sooty_Mould",
+  "Lemon___Spider_Mites"
 ]

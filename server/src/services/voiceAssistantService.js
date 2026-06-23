@@ -1,7 +1,7 @@
 const genAI = require('../config/gemini');
 const AppError = require('../utils/AppError');
 
-const MODEL_NAME = 'gemini-2.5-flash';
+const MODEL_NAME = 'gemini-2.5-flash-lite';
 
 const VOICE_ASSISTANT_SYSTEM_PROMPT = `You are AgroMind AI's voice assistant for farmers.
 
