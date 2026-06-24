@@ -1,8 +1,8 @@
 const genAI = require('../config/gemini');
 const AppError = require('../utils/AppError');
 
-const MODEL_NAME = 'gemini-2.0-flash';
-const MODEL_FALLBACK = 'gemini-1.5-flash';
+const MODEL_NAME = 'gemini-1.5-flash';
+const MODEL_FALLBACK = 'gemini-1.5-flash-8b';
 
 const VOICE_ASSISTANT_SYSTEM_PROMPT = `You are AgroMind AI's voice assistant for farmers.
 
@@ -27,7 +27,7 @@ async function callGeminiWithFallback(payload) {
   try {
     return await genAI.models.generateContent({ model: MODEL_NAME, ...payload });
   } catch (err) {
-    if (err?.status === 503 || err?.code === 503) {
+    if (err?.status === 503 || err?.code === 503 || err?.status === 429 || err?.code === 429) {
       return await genAI.models.generateContent({ model: MODEL_FALLBACK, ...payload });
     }
     throw err;

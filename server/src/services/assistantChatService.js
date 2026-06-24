@@ -3,8 +3,8 @@ const { prisma } = require('../config/db');
 const AppError = require('../utils/AppError');
 const { getCurrentWeather } = require('./weatherService');
 
-const MODEL_NAME = 'gemini-2.0-flash';
-const MODEL_FALLBACK = 'gemini-1.5-flash';
+const MODEL_NAME = 'gemini-1.5-flash';
+const MODEL_FALLBACK = 'gemini-1.5-flash-8b';
 const RECENT_MESSAGE_LIMIT = 10;
 
 const FARMING_CHAT_PROMPT = `You are AgroMind AI, a professional farming assistant for small and medium farmers.
@@ -95,7 +95,7 @@ async function callGeminiWithFallback(payload) {
   try {
     return await genAI.models.generateContent({ model: MODEL_NAME, ...payload });
   } catch (err) {
-    if (err?.status === 503 || err?.code === 503) {
+    if (err?.status === 503 || err?.code === 503 || err?.status === 429 || err?.code === 429) {
       return await genAI.models.generateContent({ model: MODEL_FALLBACK, ...payload });
     }
     throw err;
