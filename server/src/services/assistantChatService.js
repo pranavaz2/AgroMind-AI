@@ -3,7 +3,8 @@ const { prisma } = require('../config/db');
 const AppError = require('../utils/AppError');
 const { getCurrentWeather } = require('./weatherService');
 
-const MODEL_NAME = 'gemini-2.5-flash-lite';
+const MODEL_NAME = 'gemini-2.0-flash';
+const MODEL_FALLBACK = 'gemini-1.5-flash';
 const RECENT_MESSAGE_LIMIT = 10;
 
 const FARMING_CHAT_PROMPT = `You are AgroMind AI, a professional farming assistant for small and medium farmers.
@@ -90,9 +91,19 @@ async function getOrCreateConversation({ userId, conversationId, question }) {
   });
 }
 
+async function callGeminiWithFallback(payload) {
+  try {
+    return await genAI.models.generateContent({ model: MODEL_NAME, ...payload });
+  } catch (err) {
+    if (err?.status === 503 || err?.code === 503) {
+      return await genAI.models.generateContent({ model: MODEL_FALLBACK, ...payload });
+    }
+    throw err;
+  }
+}
+
 async function callGeminiForAnswer({ question, language, location, weather, memorySummary, recentMessages }) {
-  const response = await genAI.models.generateContent({
-    model: MODEL_NAME,
+  const response = await callGeminiWithFallback({
     contents: [
       {
         role: 'user',

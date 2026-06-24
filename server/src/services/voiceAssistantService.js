@@ -1,7 +1,8 @@
 const genAI = require('../config/gemini');
 const AppError = require('../utils/AppError');
 
-const MODEL_NAME = 'gemini-2.5-flash-lite';
+const MODEL_NAME = 'gemini-2.0-flash';
+const MODEL_FALLBACK = 'gemini-1.5-flash';
 
 const VOICE_ASSISTANT_SYSTEM_PROMPT = `You are AgroMind AI's voice assistant for farmers.
 
@@ -22,14 +23,24 @@ function cleanJsonText(text) {
     .trim();
 }
 
+async function callGeminiWithFallback(payload) {
+  try {
+    return await genAI.models.generateContent({ model: MODEL_NAME, ...payload });
+  } catch (err) {
+    if (err?.status === 503 || err?.code === 503) {
+      return await genAI.models.generateContent({ model: MODEL_FALLBACK, ...payload });
+    }
+    throw err;
+  }
+}
+
 async function transcribeAudio(audioBuffer, mimeType) {
   if (!audioBuffer || audioBuffer.length === 0) {
     throw new AppError('No voice recording was provided.', 400);
   }
 
   try {
-    const response = await genAI.models.generateContent({
-      model: MODEL_NAME,
+    const response = await callGeminiWithFallback({
       contents: [
         {
           role: 'user',
@@ -86,8 +97,7 @@ async function answerFarmingQuestion({ question, language = 'english', location 
   }
 
   try {
-    const response = await genAI.models.generateContent({
-      model: MODEL_NAME,
+    const response = await callGeminiWithFallback({
       contents: [
         {
           role: 'user',
