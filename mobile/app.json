@@ -36,9 +36,11 @@
         "POST_NOTIFICATIONS",
         "VIBRATE",
         "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION"
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
-      "package": "com.anonymous.agromindai"
+      "package": "com.pranavaz"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -54,8 +56,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "agromind-ai-local"
+        "projectId": "bccebc64-9e8f-4c1a-bdd3-b182f5be7073"
       }
-    }
+    },
+    "owner": "pranavaz6238"
   }
 }

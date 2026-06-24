@@ -7,3 +7,10 @@ pydantic==2.7.1
 numpy==1.26.4
 gunicorn==22.0.0
 python-dotenv==1.2.2
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9
+passlib[bcrypt]==1.7.4
+python-jose[cryptography]==3.3.0
+cloudinary==1.40.0
+httpx>=0.28.1
+google-genai==1.16.0

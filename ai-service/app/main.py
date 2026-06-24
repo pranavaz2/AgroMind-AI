@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.dependencies import get_leaf_model
 from app.routes import health_routes, prediction_routes
+from app.routers import auth, community, farms, notifications, scans, upload, voice, weather
 
 
 @asynccontextmanager
@@ -19,7 +20,7 @@ settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="Python TensorFlow microservice for AgroMind AI leaf disease predictions.",
+    description="AgroMind unified backend — AI predictions + all app APIs.",
     lifespan=lifespan,
 )
 
@@ -31,8 +32,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ── Original AI prediction routes (kept for backward compat) ──────────
 app.include_router(health_routes.router, prefix=settings.api_prefix)
 app.include_router(prediction_routes.router, prefix=settings.api_prefix)
+
+# ── New unified backend routes (replaces Node.js) ─────────────────────
+app.include_router(auth.router, prefix=settings.api_prefix)
+app.include_router(farms.router, prefix=settings.api_prefix)
+app.include_router(scans.router, prefix=settings.api_prefix)
+app.include_router(weather.router, prefix=settings.api_prefix)
+app.include_router(community.router, prefix=settings.api_prefix)
+app.include_router(voice.router, prefix=settings.api_prefix)
+app.include_router(notifications.router, prefix=settings.api_prefix)
+app.include_router(upload.router, prefix=settings.api_prefix)
 
 
 def health_payload():
@@ -48,7 +60,7 @@ def health_payload():
 async def root():
     return {
         "success": True,
-        "message": "AgroMind AI Prediction Service is running.",
+        "message": "AgroMind unified backend is running.",
         "docs": "/docs",
     }
 

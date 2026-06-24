@@ -53,6 +53,24 @@ class Settings:
     enable_model_warmup: bool = get_bool_env("ENABLE_MODEL_WARMUP", True)
     enable_demo_fallback: bool = get_bool_env("ENABLE_DEMO_FALLBACK", True)
 
+    # Database
+    database_url: str = os.getenv("DATABASE_URL", "")
+
+    # Auth
+    jwt_secret: str = os.getenv("JWT_SECRET", "changeme")
+    jwt_expires_in: str = os.getenv("JWT_EXPIRES_IN", "7d")
+
+    # Cloudinary
+    cloudinary_cloud_name: str = os.getenv("CLOUDINARY_CLOUD_NAME", "")
+    cloudinary_api_key: str = os.getenv("CLOUDINARY_API_KEY", "")
+    cloudinary_api_secret: str = os.getenv("CLOUDINARY_API_SECRET", "")
+
+    # Gemini AI
+    gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
+
+    # OpenWeatherMap
+    openweather_api_key: str = os.getenv("OPENWEATHER_API_KEY", "")
+
     @property
     def class_names(self) -> list[str]:
         if self.ai_class_names_path.exists():

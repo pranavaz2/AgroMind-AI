@@ -1,0 +1,217 @@
+AgroMind AI — Complete Project Overview
+========================================
+
+WHAT IS IT?
+-----------
+AgroMind AI is a smart farming assistant mobile app that helps farmers detect crop diseases,
+get AI-powered farming advice, track weather, manage farms, and connect with a farming community.
+Designed for small and medium farmers in India, supporting English, Hindi, and Malayalam.
+
+GitHub: github.com/pranavaz2/AgroMind-AI (branch: main)
+
+
+TECH STACK
+----------
+Mobile App   : React Native + Expo (SDK 54)
+Backend API  : Node.js + Express.js
+Database     : PostgreSQL + Prisma ORM
+AI Service   : Python + FastAPI + TensorFlow
+AI Chat      : Google Gemini API
+Image Storage: Cloudinary
+Weather      : OpenWeatherMap API
+Auth         : JWT (JSON Web Tokens)
+
+
+PROJECT STRUCTURE — 3 SERVICES
+--------------------------------
+
+1. MOBILE APP (/mobile) — React Native + Expo
+   Port: 8081 (Metro bundler)
+
+   7 Screens:
+   - Home       : Dashboard with weather, farm summary, quick actions
+   - Scan       : Camera/gallery to scan crop leaves for disease
+   - History    : All past scan results
+   - Community  : Farmers posting questions/advice (like a forum)
+   - Ask        : AI chat for farming questions (text + voice)
+   - Profile    : User account settings
+   - Result     : Detailed disease prediction with treatment plan
+
+   Key Services:
+   - apiClient.js           : Axios HTTP client connecting to backend (port 5000)
+   - voiceAssistantService  : Text/voice questions to Gemini AI
+   - scanService            : Uploads leaf photo, gets AI prediction
+   - weatherService         : Fetches live weather for farm location
+   - communityService       : Posts, comments, likes
+   - authService            : Login/register/token management
+   - locationService        : GPS location for weather
+   - notificationService    : Push notifications
+   - diseaseInsights        : Local disease info lookup
+   - onDeviceModel          : On-device TFLite (falls back to server in Expo Go)
+
+
+2. BACKEND API (/server) — Node.js + Express
+   Port: 5000
+
+   API Routes:
+   - /api/v1/auth          : Register, login, refresh token
+   - /api/v1/scan          : Upload leaf image → AI service → save result
+   - /api/v1/voice/text    : Text question → Gemini AI → farming answer
+   - /api/v1/voice/ask     : Voice recording → transcribe → Gemini AI → answer
+   - /api/v1/weather       : Live weather + farming insights for location
+   - /api/v1/community     : Create/read posts, comments, likes
+   - /api/v1/farm          : Manage farm details (name, crop, size, location)
+   - /api/v1/notifications : Push notification tokens + farming reminders
+   - /api/v1/upload        : Image upload to Cloudinary
+   - /api/v1/health        : Server health check
+
+   External APIs:
+   - Gemini AI         : gemini-2.5-flash-lite (primary), gemini-2.0-flash-lite (fallback)
+   - Cloudinary        : Stores all uploaded leaf photos
+   - OpenWeatherMap    : Live weather data
+
+   Database (PostgreSQL) — 11 Tables:
+   - User                  : Farmer accounts (name, email, password, language, location)
+   - Farm                  : Farm details (name, crop, size in acres/hectares, location)
+   - CropScan              : Scan history (image URL, disease result, confidence, timestamp)
+   - AssistantConversation : Chat sessions with AI assistant
+   - AssistantMessage      : Individual messages in each chat session
+   - CommunityPost         : Farmer posts with title, content, crop, location
+   - CommunityComment      : Replies on community posts
+   - CommunityLike         : Likes on community posts
+   - Notification          : Notifications sent to users
+   - NotificationToken     : FCM push tokens per device
+   - FarmingReminder       : Scheduled farming reminders
+
+
+3. AI SERVICE (/ai-service) — Python + FastAPI
+   Port: 8000
+
+   What it does:
+   Receives a leaf photo → preprocesses it → runs through TensorFlow model
+   → returns top 5 disease predictions with confidence scores.
+
+   The AI Model:
+   - Architecture     : MobileNetV2 (transfer learning from ImageNet)
+   - Framework        : TensorFlow / Keras
+   - Model file       : models/plant_disease_model.keras (25.9 MB)
+   - Input            : 224x224 pixel RGB image
+   - Output           : 9 disease classes (softmax probabilities)
+   - Accuracy         : 96.8% on validation set
+   - Training images  : 1,575 total
+
+   9 Disease Classes (Lemon only):
+   1. Lemon Anthracnose
+   2. Lemon Bacterial Blight
+   3. Lemon Citrus Canker
+   4. Lemon Curl Virus
+   5. Lemon Deficiency Leaf
+   6. Lemon Dry Leaf
+   7. Lemon Healthy Leaf
+   8. Lemon Sooty Mould
+   9. Lemon Spider Mites
+
+   Preprocessing Pipeline:
+   - EXIF orientation correction
+   - Gamma brightness normalization (dark phone photos brightened to match training data)
+   - Center-crop resize to 224x224
+   - Raw [0-255] values fed to model (model rescales internally to [-1, +1])
+
+   Key Files:
+   - run.py                              : Starts FastAPI server
+   - app/core/config.py                  : Reads .env settings (loads dotenv first)
+   - app/utils/image_preprocessing.py   : Brightness fix + resize
+   - models/plant_disease_model.keras    : Trained model file
+   - training/retrain_with_lemon.py      : Retraining script
+   - training/preprocess_dataset.py      : Dataset preprocessing before training
+
+
+PORTS USED
+----------
+8000 : AI Service  (Python/FastAPI) — runs TensorFlow model
+5000 : Backend     (Node.js/Express) — main API server
+8081 : Expo Metro  (React Native) — serves JS bundle to phone
+19000: Expo DevTools — QR code / Expo Go connection (auto-managed)
+
+Request flow: Phone → :5000 (Node) → :8000 (AI) → prediction
+
+
+DATA FLOW — LEAF SCAN
+---------------------
+Phone Camera
+  → photo uploaded
+Mobile App (Expo)
+  → POST /api/v1/scan
+Node.js Backend (port 5000)
+  → forwards image to AI service
+Python AI Service (port 8000)
+  → brighten + resize + normalize
+TensorFlow MobileNetV2 Model
+  → 9 class probabilities
+Back to Node.js → saves to PostgreSQL + Cloudinary
+  → ResultScreen shows disease name, confidence %, treatment plan
+
+
+DATA FLOW — AI ASSISTANT
+------------------------
+You type a question
+  → POST /api/v1/voice/text
+Node.js Backend
+  → adds weather context + conversation history
+Gemini AI (gemini-2.5-flash-lite)
+  → farming expert answer in JSON
+Back to app → shows answer + suggested actions + safety notes
+
+
+HOW TO RUN
+----------
+Step 0: Check WiFi IP
+  ipconfig | Select-String "IPv4"
+  If IP changed, update mobile/.env and mobile/package.json
+
+Terminal 1 — AI Service:
+  cd ai-service
+  .venv\Scripts\python run.py
+  Wait for: Application startup complete
+
+Terminal 2 — Backend:
+  cd server
+  npm start
+  Wait for: Server running on port 5000
+
+Terminal 3 — Expo:
+  cd mobile
+  npm start
+  Scan QR code with Expo Go on phone
+
+Health check:
+  Invoke-RestMethod -Uri "http://localhost:8000/api/v1/health" | Select-Object model_loaded, model_path
+
+
+CURRENT LIMITATIONS
+-------------------
+- Lemon only       : Model detects 9 lemon diseases. Potato/Tomato datasets deleted.
+- Free Gemini API  : Limited ~1500 requests/day. Hitting quota causes chat errors.
+- Local WiFi only  : App connects to PC's local IP. Phone and PC must be on same WiFi.
+- No on-device ML  : TFLite does not run in Expo Go. All predictions go through server.
+
+
+ENV VARIABLES NEEDED
+--------------------
+server/.env:
+  DATABASE_URL        : PostgreSQL connection string
+  JWT_SECRET          : Secret for signing JWT tokens
+  JWT_EXPIRES_IN      : Token expiry (e.g. 7d)
+  CLOUDINARY_CLOUD_NAME
+  CLOUDINARY_API_KEY
+  CLOUDINARY_API_SECRET
+  GEMINI_API_KEY      : From aistudio.google.com
+  OPENWEATHER_API_KEY : From openweathermap.org
+
+ai-service/.env:
+  AI_MODEL_PATH       : models/plant_disease_model.keras
+  AI_CLASS_NAMES_PATH : models/class_names.json
+  ENABLE_DEMO_FALLBACK: false
+
+mobile/.env:
+  EXPO_PUBLIC_API_URL : http://YOUR_WIFI_IP:5000/api/v1
