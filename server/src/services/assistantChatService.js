@@ -3,8 +3,8 @@ const { prisma } = require('../config/db');
 const AppError = require('../utils/AppError');
 const { getCurrentWeather } = require('./weatherService');
 
-const MODEL_NAME = 'gemini-2.0-flash-lite';
-const MODEL_FALLBACK = 'gemini-2.0-flash';
+const MODEL_NAME = 'gemini-2.5-flash-lite';
+const MODEL_FALLBACK = 'gemini-2.0-flash-lite';
 const RECENT_MESSAGE_LIMIT = 10;
 
 const FARMING_CHAT_PROMPT = `You are AgroMind AI, a professional farming assistant for small and medium farmers.
