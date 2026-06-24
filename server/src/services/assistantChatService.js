@@ -91,11 +91,20 @@ async function getOrCreateConversation({ userId, conversationId, question }) {
   });
 }
 
+function isRetryableError(err) {
+  const status = err?.status ?? err?.code ?? err?.httpStatus ?? err?.response?.status;
+  if (status === 429 || status === 503) return true;
+  const msg = err?.message ?? '';
+  return msg.includes('quota') || msg.includes('RESOURCE_EXHAUSTED') || msg.includes('UNAVAILABLE') || msg.includes('429') || msg.includes('503');
+}
+
 async function callGeminiWithFallback(payload) {
   try {
     return await genAI.models.generateContent({ model: MODEL_NAME, ...payload });
   } catch (err) {
-    if (err?.status === 503 || err?.code === 503 || err?.status === 429 || err?.code === 429) {
+    console.error('[Gemini] Primary model error:', err?.status, err?.code, err?.message?.slice(0, 120));
+    if (isRetryableError(err)) {
+      console.log('[Gemini] Retrying with fallback model:', MODEL_FALLBACK);
       return await genAI.models.generateContent({ model: MODEL_FALLBACK, ...payload });
     }
     throw err;
