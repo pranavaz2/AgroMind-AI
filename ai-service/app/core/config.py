@@ -4,6 +4,10 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 def get_bool_env(name: str, default: bool) -> bool:
     value = os.getenv(name)
