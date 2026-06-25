@@ -23,7 +23,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "YOUR_SERVER_URL_HERE/api/v1",
+        "EXPO_PUBLIC_API_URL": "https://mapherix.in/api/v1",
         "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
       }
     }
