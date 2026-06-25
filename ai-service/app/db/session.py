@@ -1,7 +1,11 @@
+import logging
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 from app.core.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
 
@@ -22,6 +26,21 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
 class Base(DeclarativeBase):
     pass
+
+
+def init_db() -> None:
+    """Create all tables if they do not already exist.
+
+    Mirrors the init_db() pattern from postgres.py but uses SQLAlchemy's
+    metadata so every model registered against Base is handled automatically.
+    """
+    # Import models here so SQLAlchemy registers them on Base.metadata
+    # before create_all is called — same idea as importing them at the top
+    # of a psycopg2 init script.
+    import app.db.models  # noqa: F401  (side-effect import)
+
+    Base.metadata.create_all(bind=engine)
+    logger.info("Database tables verified / created (create_all).")
 
 
 def get_db():
