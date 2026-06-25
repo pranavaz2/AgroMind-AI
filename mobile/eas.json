@@ -7,16 +7,14 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://agromind-backend-qdwa.onrender.com/api/v1",
-        "EXPO_PUBLIC_API_URL": "https://agromind-backend-qdwa.onrender.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "http://10.242.125.15:5000/api/v1",
         "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://agromind-backend-qdwa.onrender.com/api/v1",
-        "EXPO_PUBLIC_API_URL": "https://agromind-backend-qdwa.onrender.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "http://10.242.125.15:5000/api/v1",
         "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
       }
     },
@@ -25,8 +23,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://agromind-backend-qdwa.onrender.com/api/v1",
-        "EXPO_PUBLIC_API_URL": "https://agromind-backend-qdwa.onrender.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "YOUR_SERVER_URL_HERE/api/v1",
         "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
       }
     }
