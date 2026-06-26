@@ -14,7 +14,7 @@ function getInitials(name) {
   return name.slice(0, 2).toUpperCase();
 }
 
-export default function ProfileScreen() {
+export default function ProfileScreen({ navigation }) {
   const { user, logout } = useAuth();
   const { currentLanguage, currentLanguageMeta, languages, setLanguage, t } = useLanguage();
   const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
@@ -47,8 +47,17 @@ export default function ProfileScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>{t('profile.eyebrow')}</Text>
-          <Text style={styles.title}>{t('profile.title')}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>{t('profile.eyebrow')}</Text>
+            <Text style={styles.title}>{t('profile.title')}</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.menuButton}
+            onPress={() => navigation.openDrawer()}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="menu" size={26} color={theme.colors.text} />
+          </TouchableOpacity>
         </View>
 
         {/* Profile card with gradient */}
@@ -206,7 +215,20 @@ const styles = StyleSheet.create({
     paddingBottom: theme.layout.tabBarBottomPadding,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: theme.spacing.lg,
+  },
+  menuButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   eyebrow: {
     color: theme.colors.primary,

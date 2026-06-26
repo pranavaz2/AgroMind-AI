@@ -50,7 +50,16 @@ import { useAuth } from '../context/AuthContext';
 import SplashScreen from '../screens/SplashScreen';
 import ResultScreen from '../screens/main/ResultScreen';
 import AuthNavigator from './AuthNavigator';
-import BottomTabNavigator from './BottomTabNavigator';
+import DrawerNavigator from './DrawerNavigator';
+import FeedbackScreen from '../screens/drawer/FeedbackScreen';
+import HelpCentreScreen from '../screens/drawer/HelpCentreScreen';
+import PrivacyPolicyScreen from '../screens/drawer/PrivacyPolicyScreen';
+import TermsConditionsScreen from '../screens/drawer/TermsConditionsScreen';
+import AboutScreen from '../screens/drawer/AboutScreen';
+import ReferScreen from '../screens/drawer/ReferScreen';
+import ContactSupportScreen from '../screens/drawer/ContactSupportScreen';
+import RateAppScreen from '../screens/drawer/RateAppScreen';
+import NotificationSettingsScreen from '../screens/drawer/NotificationSettingsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -107,7 +116,7 @@ export default function AppNavigator() {
           <>
             <Stack.Screen
               name={ROOT_ROUTES.MAIN}
-              component={BottomTabNavigator}
+              component={DrawerNavigator}
             />
             <Stack.Screen
               name={ROOT_ROUTES.RESULT}
@@ -122,6 +131,15 @@ export default function AppNavigator() {
                 gestureEnabled: true,
               }}
             />
+            <Stack.Screen name="Feedback" component={FeedbackScreen} />
+            <Stack.Screen name="HelpCentre" component={HelpCentreScreen} />
+            <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
+            <Stack.Screen name="TermsConditions" component={TermsConditionsScreen} />
+            <Stack.Screen name="About" component={AboutScreen} />
+            <Stack.Screen name="Refer" component={ReferScreen} />
+            <Stack.Screen name="ContactSupport" component={ContactSupportScreen} />
+            <Stack.Screen name="RateApp" component={RateAppScreen} />
+            <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
           </>
         ) : (
           // ── UNAUTHENTICATED STATE ─────────────────────────────────

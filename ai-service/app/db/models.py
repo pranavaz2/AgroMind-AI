@@ -42,6 +42,7 @@ class User(Base):
     community_comments = relationship("CommunityComment", back_populates="author", cascade="all, delete-orphan")
     community_likes = relationship("CommunityLike", back_populates="user", cascade="all, delete-orphan")
     assistant_conversations = relationship("AssistantConversation", back_populates="user", cascade="all, delete-orphan")
+    feedbacks = relationship("Feedback", back_populates="user", cascade="all, delete-orphan")
 
 
 class Farm(Base):
@@ -201,3 +202,17 @@ class FarmingReminder(Base):
     updated_at = Column(DateTime, default=now, onupdate=now)
 
     user = relationship("User", back_populates="reminders")
+
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    rating = Column(Numeric(2, 1), nullable=False)
+    category = Column(String, nullable=False)
+    subject = Column(String, nullable=False)
+    description = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=now)
+
+    user = relationship("User", back_populates="feedbacks")

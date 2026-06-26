@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import get_settings
 from app.core.dependencies import get_leaf_model
 from app.routes import health_routes, prediction_routes
-from app.routers import auth, community, farms, notifications, scans, upload, voice, weather
+from app.routers import auth, community, farms, feedback, notifications, scans, upload, voice, weather
 from init_db import init_db
 
 
@@ -48,6 +48,7 @@ app.include_router(community.router, prefix=settings.api_prefix)
 app.include_router(voice.router, prefix=settings.api_prefix)
 app.include_router(notifications.router, prefix=settings.api_prefix)
 app.include_router(upload.router, prefix=settings.api_prefix)
+app.include_router(feedback.router, prefix=settings.api_prefix)
 
 
 def health_payload():

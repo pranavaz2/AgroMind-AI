@@ -231,13 +231,26 @@ def init_db():
             )
         """)
 
+        # ── FEEDBACK ───────────────────────────────────────────────────
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS feedback (
+                id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id     UUID REFERENCES users(id) ON DELETE SET NULL,
+                rating      NUMERIC(2, 1) NOT NULL,
+                category    VARCHAR NOT NULL,
+                subject     VARCHAR NOT NULL,
+                description TEXT NOT NULL,
+                created_at  TIMESTAMP DEFAULT NOW()
+            )
+        """)
+
         conn.commit()
         cur.close()
         conn.close()
-        print("✅ All tables created successfully.")
+        print("Database init: All tables created successfully.")
 
     except Exception as e:
-        print(f"❌ Database init failed: {e}")
+        print(f"Database init: Database init failed: {e}")
         raise
 
 

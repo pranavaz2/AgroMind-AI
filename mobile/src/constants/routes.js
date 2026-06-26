@@ -18,3 +18,15 @@ export const MAIN_ROUTES = {
   ASSISTANT: 'Assistant',
   PROFILE: 'Profile',
 };
+
+export const DRAWER_ROUTES = {
+  FEEDBACK: 'Feedback',
+  HELP_CENTRE: 'HelpCentre',
+  PRIVACY_POLICY: 'PrivacyPolicy',
+  TERMS_CONDITIONS: 'TermsConditions',
+  ABOUT: 'About',
+  REFER: 'Refer',
+  CONTACT_SUPPORT: 'ContactSupport',
+  RATE_APP: 'RateApp',
+  NOTIFICATION_SETTINGS: 'NotificationSettings',
+};

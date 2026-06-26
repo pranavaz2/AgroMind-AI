@@ -1,0 +1,307 @@
+import React, { useState } from 'react';
+import { LayoutAnimation, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import ScreenContainer from '../../components/ScreenContainer';
+import { theme } from '../../constants/theme';
+
+export default function AboutScreen() {
+  const navigation = useNavigation();
+  const [showLicenses, setShowLicenses] = useState(false);
+
+  const techStack = [
+    { name: 'React Native & Expo', role: 'Mobile Framework', icon: 'logo-react' },
+    { name: 'FastAPI', role: 'AI REST API', icon: 'code-working' },
+    { name: 'TensorFlow & Keras', role: 'Deep Learning Inference', icon: 'stats-chart-outline' },
+    { name: 'PostgreSQL', role: 'Database Storage', icon: 'server-outline' },
+    { name: 'Cloudinary', role: 'Cloud Image Hosting', icon: 'cloud-upload-outline' },
+    { name: 'Render', role: 'Cloud Server Deployment', icon: 'cloud-done-outline' },
+    { name: 'Neon', role: 'Serverless PostgreSQL Hosting', icon: 'flash-outline' },
+  ];
+
+  const licenses = [
+    { name: 'React Native', license: 'MIT License' },
+    { name: 'FastAPI', license: 'MIT License' },
+    { name: 'TensorFlow', license: 'Apache License 2.0' },
+    { name: 'SQLAlchemy', license: 'MIT License' },
+    { name: 'Pillow (PIL)', license: 'HPND License' },
+    { name: 'Expo SDK', license: 'MIT License' },
+  ];
+
+  const handleToggleLicenses = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setShowLicenses(!showLicenses);
+  };
+
+  return (
+    <ScreenContainer padded={false}>
+      {/* Custom Header Row */}
+      <View style={styles.headerRow}>
+        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>About AgroMind</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Brand Header */}
+        <View style={styles.brandBlock}>
+          <View style={styles.logoContainer}>
+            <Ionicons name="leaf" size={48} color={theme.colors.primary} />
+          </View>
+          <Text style={styles.appName}>AgroMind AI</Text>
+          <Text style={styles.versionText}>Version 1.0.0 (Build 42)</Text>
+        </View>
+
+        {/* Mission Statement Card */}
+        <View style={styles.missionCard}>
+          <Text style={styles.sectionTitle}>Our Mission</Text>
+          <Text style={styles.missionText}>
+            "Helping farmers with accessible AI-powered crop disease detection."
+          </Text>
+        </View>
+
+        {/* Technology Stack */}
+        <Text style={styles.listHeading}>Technology Stack</Text>
+        {techStack.map((tech) => (
+          <View key={tech.name} style={styles.techItem}>
+            <View style={styles.techIconBox}>
+              <Ionicons name={tech.icon} size={20} color={theme.colors.primary} />
+            </View>
+            <View style={styles.techInfo}>
+              <Text style={styles.techName}>{tech.name}</Text>
+              <Text style={styles.techRole}>{tech.role}</Text>
+            </View>
+          </View>
+        ))}
+
+        {/* Developer Info */}
+        <Text style={styles.listHeading}>Developers & Links</Text>
+        <View style={styles.developerCard}>
+          <Text style={styles.devTitle}>AgroMind Development Team</Text>
+          <Text style={styles.devDesc}>
+            Built with modern technology stacks to deliver instantaneous deep learning diagnoses for crop health.
+          </Text>
+          <View style={styles.linksRow}>
+            <TouchableOpacity style={styles.linkButton}>
+              <Ionicons name="logo-github" size={20} color={theme.colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkButton}>
+              <Ionicons name="logo-linkedin" size={20} color={theme.colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.linkButton}>
+              <Ionicons name="mail" size={20} color={theme.colors.text} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Open Source Licenses Collapsible */}
+        <TouchableOpacity
+          style={styles.licenseHeader}
+          onPress={handleToggleLicenses}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.licenseHeaderTitle}>Open Source Licenses</Text>
+          <Ionicons
+            name={showLicenses ? 'chevron-up' : 'chevron-down'}
+            size={20}
+            color={theme.colors.textSecondary}
+          />
+        </TouchableOpacity>
+
+        {showLicenses && (
+          <View style={styles.licenseContainer}>
+            {licenses.map((lic) => (
+              <View key={lic.name} style={styles.licenseItem}>
+                <Text style={styles.licenseName}>{lic.name}</Text>
+                <Text style={styles.licenseType}>{lic.license}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </ScreenContainer>
+  );
+}
+
+const styles = StyleSheet.create({
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.borderSubtle,
+    backgroundColor: theme.colors.background,
+  },
+  backButton: {
+    padding: theme.spacing.xs,
+  },
+  headerTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.md,
+    fontWeight: theme.typography.weight.bold,
+  },
+  content: {
+    padding: theme.spacing.lg,
+  },
+  brandBlock: {
+    alignItems: 'center',
+    marginVertical: theme.spacing.lg,
+  },
+  logoContainer: {
+    width: 90,
+    height: 90,
+    borderRadius: theme.radius.md,
+    backgroundColor: `${theme.colors.primary}12`,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: theme.spacing.md,
+  },
+  appName: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.xl,
+    fontWeight: theme.typography.weight.black,
+  },
+  versionText: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.xs,
+    marginTop: 4,
+  },
+  missionCard: {
+    padding: theme.spacing.lg,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    marginBottom: theme.spacing.lg,
+  },
+  sectionTitle: {
+    color: theme.colors.primary,
+    fontSize: theme.typography.size.xs,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    marginBottom: theme.spacing.xs,
+    letterSpacing: 1.2,
+  },
+  missionText: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontStyle: 'italic',
+    lineHeight: theme.typography.lineHeight.base,
+    textAlign: 'center',
+  },
+  listHeading: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontWeight: theme.typography.weight.bold,
+    marginTop: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
+  },
+  techItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    backgroundColor: theme.colors.surface,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    marginBottom: theme.spacing.sm,
+  },
+  techIconBox: {
+    width: 38,
+    height: 38,
+    borderRadius: theme.radius.sm,
+    backgroundColor: `${theme.colors.primary}12`,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  techInfo: {
+    flex: 1,
+  },
+  techName: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontWeight: theme.typography.weight.bold,
+  },
+  techRole: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.xs,
+    marginTop: 2,
+  },
+  developerCard: {
+    padding: theme.spacing.lg,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    marginBottom: theme.spacing.lg,
+  },
+  devTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontWeight: 'bold',
+    marginBottom: theme.spacing.xs,
+  },
+  devDesc: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.typography.size.xs,
+    lineHeight: theme.typography.lineHeight.base,
+    marginBottom: theme.spacing.md,
+  },
+  linksRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.md,
+  },
+  linkButton: {
+    width: 38,
+    height: 38,
+    borderRadius: theme.radius.round,
+    backgroundColor: theme.colors.background,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  licenseHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: theme.spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.borderSubtle,
+    marginTop: theme.spacing.md,
+  },
+  licenseHeaderTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontWeight: 'bold',
+  },
+  licenseContainer: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    padding: theme.spacing.md,
+    gap: theme.spacing.sm,
+  },
+  licenseItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 4,
+  },
+  licenseName: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.xs,
+    fontWeight: 'bold',
+  },
+  licenseType: {
+    color: theme.colors.textMuted,
+    fontSize: theme.typography.size.xs,
+  },
+});

@@ -196,13 +196,17 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.greeting}>{t(getGreetingKey())},</Text>
             <Text style={styles.name}>{firstName} 👋</Text>
           </View>
-          <View style={styles.avatarBox}>
+          <TouchableOpacity
+            style={styles.avatarBox}
+            onPress={() => navigation.openDrawer()}
+            activeOpacity={0.8}
+          >
             <LinearGradient
               colors={[theme.colors.primaryDark, theme.colors.primarySoft]}
               style={StyleSheet.absoluteFill}
             />
-            <Ionicons name="leaf" size={22} color={theme.colors.primary} />
-          </View>
+            <Ionicons name="menu" size={24} color={theme.colors.primary} />
+          </TouchableOpacity>
         </View>
 
         {/* Main scan CTA */}
