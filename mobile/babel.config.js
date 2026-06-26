@@ -1,11 +1,15 @@
 module.exports = function (api) {
-  api.cache(true);
-  return {
+  const isMetro = api.caller((caller) => caller && (caller.name === 'metro' || caller.name === 'babel-loader'));
+  api.cache.using(() => isMetro);
+
+  const config = {
     presets: ['babel-preset-expo'],
-    overrides: [
+  };
+
+  if (isMetro) {
+    config.overrides = [
       {
         test: /\.tsx?$/,
-        exclude: /node_modules/,
         plugins: [
           ['@babel/plugin-transform-typescript', { allowDeclareFields: true, isTSX: true }],
           '@babel/plugin-transform-arrow-functions',
@@ -18,7 +22,6 @@ module.exports = function (api) {
       },
       {
         test: /\.jsx?$/,
-        exclude: /node_modules/,
         plugins: [
           '@babel/plugin-transform-arrow-functions',
           '@babel/plugin-transform-async-to-generator',
@@ -28,9 +31,9 @@ module.exports = function (api) {
           '@babel/plugin-transform-classes',
         ],
       },
-    ],
-    // react-native-reanimated/plugin removed — we use a pure React Native
-    // Animated drawer so Reanimated's native module is never initialized in Expo Go.
-  };
+    ];
+  }
+
+  return config;
 };
 
