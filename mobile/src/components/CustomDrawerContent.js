@@ -4,6 +4,7 @@ import {
   Linking,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -16,184 +17,169 @@ import { theme } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 
+const ICON_SIZE = 20;
+
+function MenuItem({ icon, iconColor, label, onPress, badge }) {
+  return (
+    <TouchableOpacity style={styles.menuItem} onPress={onPress} activeOpacity={0.7}>
+      <View style={[styles.menuIconBox, { backgroundColor: `${iconColor}18` }]}>
+        <Ionicons name={icon} size={ICON_SIZE} color={iconColor} />
+      </View>
+      <Text style={styles.menuText} numberOfLines={1}>{label}</Text>
+      {badge ? <View style={styles.badge}><Text style={styles.badgeText}>{badge}</Text></View> : null}
+      <Ionicons name="chevron-forward" size={14} color={theme.colors.border} />
+    </TouchableOpacity>
+  );
+}
+
+function SectionHeader({ label }) {
+  return (
+    <View style={styles.sectionHeaderRow}>
+      <Text style={styles.sectionHeader}>{label}</Text>
+      <View style={styles.sectionDivider} />
+    </View>
+  );
+}
+
 export default function CustomDrawerContent({ onClose }) {
   const { user } = useAuth();
   const { t, currentLanguageMeta } = useLanguage();
   const navigation = useNavigation();
   const [locationStatus, setLocationStatus] = useState('Checking...');
-  const [darkMode, setDarkMode] = useState(true); // future-ready
+  const [darkMode, setDarkMode] = useState(true);
 
   useEffect(() => {
-    async function checkPermission() {
+    (async () => {
       try {
         const { status } = await Location.getForegroundPermissionsAsync();
-        if (status === 'granted') {
-          setLocationStatus('Allowed');
-        } else if (status === 'denied') {
-          setLocationStatus('Denied');
-        } else {
-          setLocationStatus('Not set');
-        }
+        setLocationStatus(status === 'granted' ? 'Allowed' : status === 'denied' ? 'Denied' : 'Not set');
       } catch {
         setLocationStatus('Unknown');
       }
-    }
-    checkPermission();
+    })();
   }, []);
 
-  const navigateTo = (routeName) => {
-    if (onClose) onClose();
-    navigation.navigate(routeName);
+  const go = (routeName) => {
+    onClose?.();
+    setTimeout(() => navigation.navigate(routeName), 50);
   };
 
-  const navigateTab = (tabName) => {
-    if (onClose) onClose();
-    navigation.navigate(MAIN_ROUTES.HOME); // Go to main tab
-    setTimeout(() => {
-      navigation.navigate(tabName);
-    }, 100);
+  const goTab = (tabName) => {
+    onClose?.();
+    setTimeout(() => navigation.navigate(tabName), 50);
   };
 
   const getInitials = (name) => {
     if (!name) return 'AM';
     const parts = name.trim().split(/\s+/);
-    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-    return name.slice(0, 2).toUpperCase();
+    return parts.length >= 2
+      ? (parts[0][0] + parts[1][0]).toUpperCase()
+      : name.slice(0, 2).toUpperCase();
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header Block */}
+    <View style={styles.root}>
+      {/* ── Header ── */}
       <View style={styles.header}>
-        <View style={styles.logoRow}>
-          <View style={styles.logoBox}>
-            <Ionicons name="leaf" size={24} color={theme.colors.primary} />
+        {/* App branding */}
+        <View style={styles.brandRow}>
+          <View style={styles.brandIcon}>
+            <Ionicons name="leaf" size={22} color={theme.colors.primary} />
           </View>
-          <View style={styles.titleBox}>
-            <Text style={styles.appName}>AgroMind AI</Text>
-            <Text style={styles.tagline}>AI Powered Smart Farming</Text>
+          <View>
+            <Text style={styles.brandName}>AgroMind AI</Text>
+            <Text style={styles.brandTagline}>AI Powered Smart Farming</Text>
           </View>
         </View>
 
-        {/* User Card */}
-        {user ? (
+        {/* User card */}
+        {user && (
           <View style={styles.userCard}>
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{getInitials(user?.fullName)}</Text>
             </View>
             <View style={styles.userInfo}>
-              <Text style={styles.userName} numberOfLines={1}>
-                {user?.fullName}
-              </Text>
-              <Text style={styles.userEmail} numberOfLines={1}>
-                {user?.email}
-              </Text>
+              <Text style={styles.userName} numberOfLines={1}>{user?.fullName}</Text>
+              <Text style={styles.userEmail} numberOfLines={1}>{user?.email}</Text>
+            </View>
+            <View style={styles.activeBadge}>
+              <Text style={styles.activeBadgeText}>PRO</Text>
             </View>
           </View>
-        ) : null}
+        )}
       </View>
 
-      <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Section: Main Menu */}
-        <Text style={styles.sectionHeader}>{t('drawer.mainMenu') || 'Main Menu'}</Text>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTab(MAIN_ROUTES.HOME)}>
-          <Ionicons name="home-outline" size={20} color={theme.colors.primary} />
-          <Text style={styles.menuText}>{t('tabs.home') || 'Home'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTab(MAIN_ROUTES.SCAN)}>
-          <Ionicons name="scan-outline" size={20} color={theme.colors.primary} />
-          <Text style={styles.menuText}>{t('tabs.scan') || 'Scan Crop'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTab(MAIN_ROUTES.HISTORY)}>
-          <Ionicons name="time-outline" size={20} color={theme.colors.primary} />
-          <Text style={styles.menuText}>{t('tabs.history') || 'Scan History'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTab(MAIN_ROUTES.PROFILE)}>
-          <Ionicons name="person-outline" size={20} color={theme.colors.primary} />
-          <Text style={styles.menuText}>{t('tabs.profile') || 'Profile'}</Text>
-        </TouchableOpacity>
+      {/* ── Scrollable menu ── */}
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Main Menu */}
+        <SectionHeader label={t('drawer.mainMenu') || 'Main Menu'} />
+        <MenuItem icon="home-outline" iconColor={theme.colors.primary} label={t('tabs.home') || 'Home'} onPress={() => goTab(MAIN_ROUTES.HOME)} />
+        <MenuItem icon="scan-outline" iconColor={theme.colors.success} label={t('tabs.scan') || 'Scan Crop'} onPress={() => goTab(MAIN_ROUTES.SCAN)} />
+        <MenuItem icon="time-outline" iconColor={theme.colors.info} label={t('tabs.history') || 'Scan History'} onPress={() => goTab(MAIN_ROUTES.HISTORY)} />
+        <MenuItem icon="person-outline" iconColor={theme.colors.textSecondary} label={t('tabs.profile') || 'Profile'} onPress={() => goTab(MAIN_ROUTES.PROFILE)} />
 
-        {/* Section: Support */}
-        <Text style={styles.sectionHeader}>{t('drawer.support') || 'Support & Feedback'}</Text>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.RATE_APP)}>
-          <Ionicons name="star-outline" size={20} color={theme.colors.warning} />
-          <Text style={styles.menuText}>{t('drawer.rateApp') || 'Rate App'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.FEEDBACK)}>
-          <Ionicons name="chatbubble-ellipses-outline" size={20} color={theme.colors.info} />
-          <Text style={styles.menuText}>{t('drawer.feedback') || 'Send Feedback'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.HELP_CENTRE)}>
-          <Ionicons name="help-circle-outline" size={20} color={theme.colors.success} />
-          <Text style={styles.menuText}>{t('drawer.helpCentre') || 'Help Centre'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.CONTACT_SUPPORT)}>
-          <Ionicons name="mail-outline" size={20} color={theme.colors.textSecondary} />
-          <Text style={styles.menuText}>{t('drawer.contactSupport') || 'Contact Support'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.REFER)}>
-          <Ionicons name="share-social-outline" size={20} color={theme.colors.primary} />
-          <Text style={styles.menuText}>{t('drawer.refer') || 'Refer AgroMind'}</Text>
-        </TouchableOpacity>
+        {/* Support */}
+        <SectionHeader label={t('drawer.support') || 'Support & Feedback'} />
+        <MenuItem icon="star" iconColor="#F59E0B" label={t('drawer.rateApp') || 'Rate App'} onPress={() => go(DRAWER_ROUTES.RATE_APP)} />
+        <MenuItem icon="chatbubble-ellipses-outline" iconColor={theme.colors.info} label={t('drawer.feedback') || 'Send Feedback'} onPress={() => go(DRAWER_ROUTES.FEEDBACK)} />
+        <MenuItem icon="help-circle-outline" iconColor={theme.colors.success} label={t('drawer.helpCentre') || 'Help Centre'} onPress={() => go(DRAWER_ROUTES.HELP_CENTRE)} />
+        <MenuItem icon="mail-outline" iconColor={theme.colors.textSecondary} label={t('drawer.contactSupport') || 'Contact Support'} onPress={() => go(DRAWER_ROUTES.CONTACT_SUPPORT)} />
+        <MenuItem icon="share-social-outline" iconColor={theme.colors.primary} label={t('drawer.refer') || 'Refer AgroMind'} onPress={() => go(DRAWER_ROUTES.REFER)} />
 
-        {/* Section: Settings */}
-        <Text style={styles.sectionHeader}>{t('drawer.settings') || 'Settings'}</Text>
-        <View style={styles.settingsItem}>
-          <View style={styles.settingsLabelRow}>
-            <Ionicons name={darkMode ? 'moon' : 'sunny-outline'} size={20} color={theme.colors.textSecondary} />
-            <Text style={styles.menuText}>{t('drawer.darkMode') || 'Dark Mode'}</Text>
+        {/* Settings */}
+        <SectionHeader label={t('drawer.settings') || 'Settings'} />
+
+        {/* Dark mode toggle */}
+        <View style={styles.settingRow}>
+          <View style={[styles.menuIconBox, { backgroundColor: `${theme.colors.textMuted}18` }]}>
+            <Ionicons name={darkMode ? 'moon' : 'sunny-outline'} size={ICON_SIZE} color={theme.colors.textMuted} />
           </View>
-          <TouchableOpacity onPress={() => setDarkMode(!darkMode)}>
-            <Ionicons
-              name={darkMode ? 'toggle' : 'toggle-outline'}
-              size={32}
-              color={darkMode ? theme.colors.primary : theme.colors.border}
-            />
-          </TouchableOpacity>
+          <Text style={[styles.menuText, { flex: 1 }]}>{t('drawer.darkMode') || 'Dark Mode'}</Text>
+          <Switch
+            value={darkMode}
+            onValueChange={setDarkMode}
+            trackColor={{ false: theme.colors.border, true: `${theme.colors.primary}80` }}
+            thumbColor={darkMode ? theme.colors.primary : '#888'}
+          />
         </View>
 
-        <View style={styles.settingsItem}>
-          <View style={styles.settingsLabelRow}>
-            <Ionicons name="language-outline" size={20} color={theme.colors.textSecondary} />
-            <Text style={styles.menuText}>{t('drawer.language') || 'Language'}</Text>
+        {/* Language */}
+        <View style={styles.settingRow}>
+          <View style={[styles.menuIconBox, { backgroundColor: `${theme.colors.info}18` }]}>
+            <Ionicons name="language-outline" size={ICON_SIZE} color={theme.colors.info} />
           </View>
-          <Text style={styles.settingsValue}>{currentLanguageMeta?.nativeName || 'English'}</Text>
+          <Text style={[styles.menuText, { flex: 1 }]}>{t('drawer.language') || 'Language'}</Text>
+          <Text style={styles.settingValue}>{currentLanguageMeta?.nativeName || 'English'}</Text>
         </View>
 
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.NOTIFICATION_SETTINGS)}>
-          <Ionicons name="notifications-outline" size={20} color={theme.colors.textSecondary} />
-          <Text style={styles.menuText}>{t('drawer.notificationSettings') || 'Notifications'}</Text>
-        </TouchableOpacity>
+        {/* Notifications */}
+        <MenuItem icon="notifications-outline" iconColor={theme.colors.warning} label={t('drawer.notificationSettings') || 'Notifications'} onPress={() => go(DRAWER_ROUTES.NOTIFICATION_SETTINGS)} />
 
-        <View style={styles.settingsItem}>
-          <View style={styles.settingsLabelRow}>
-            <Ionicons name="location-outline" size={20} color={theme.colors.textSecondary} />
-            <Text style={styles.menuText}>{t('drawer.location') || 'Location GPS'}</Text>
+        {/* Location */}
+        <View style={styles.settingRow}>
+          <View style={[styles.menuIconBox, { backgroundColor: `${theme.colors.success}18` }]}>
+            <Ionicons name="location-outline" size={ICON_SIZE} color={theme.colors.success} />
           </View>
-          <Text style={[styles.settingsValue, locationStatus === 'Allowed' ? styles.allowedText : styles.deniedText]}>
+          <Text style={[styles.menuText, { flex: 1 }]}>{t('drawer.location') || 'Location GPS'}</Text>
+          <Text style={[styles.settingValue, locationStatus === 'Allowed' ? styles.allowedText : styles.deniedText]}>
             {locationStatus}
           </Text>
         </View>
 
-        {/* Section: Legal */}
-        <Text style={styles.sectionHeader}>{t('drawer.legal') || 'Legal'}</Text>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.PRIVACY_POLICY)}>
-          <Ionicons name="shield-checkmark-outline" size={20} color={theme.colors.textMuted} />
-          <Text style={styles.menuText}>{t('drawer.privacyPolicy') || 'Privacy Policy'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.TERMS_CONDITIONS)}>
-          <Ionicons name="document-text-outline" size={20} color={theme.colors.textMuted} />
-          <Text style={styles.menuText}>{t('drawer.terms') || 'Terms & Conditions'}</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.menuItem} onPress={() => navigateTo(DRAWER_ROUTES.ABOUT)}>
-          <Ionicons name="information-circle-outline" size={20} color={theme.colors.textMuted} />
-          <Text style={styles.menuText}>{t('drawer.about') || 'About AgroMind'}</Text>
-        </TouchableOpacity>
+        {/* Legal */}
+        <SectionHeader label={t('drawer.legal') || 'Legal'} />
+        <MenuItem icon="shield-checkmark-outline" iconColor={theme.colors.textMuted} label={t('drawer.privacyPolicy') || 'Privacy Policy'} onPress={() => go(DRAWER_ROUTES.PRIVACY_POLICY)} />
+        <MenuItem icon="document-text-outline" iconColor={theme.colors.textMuted} label={t('drawer.terms') || 'Terms & Conditions'} onPress={() => go(DRAWER_ROUTES.TERMS_CONDITIONS)} />
+        <MenuItem icon="information-circle-outline" iconColor={theme.colors.textMuted} label={t('drawer.about') || 'About AgroMind'} onPress={() => go(DRAWER_ROUTES.ABOUT)} />
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: 20 }} />
       </ScrollView>
 
-      {/* Footer */}
+      {/* ── Footer ── */}
       <View style={styles.footer}>
         <Text style={styles.footerVersion}>Version 1.0.0 (Build 42)</Text>
         <Text style={styles.footerCredit}>Made with ❤️ in India</Text>
@@ -203,116 +189,166 @@ export default function CustomDrawerContent({ onClose }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: '#121212',
-    paddingTop: 50,
+    backgroundColor: '#0f0f0f',
   },
   header: {
-    paddingHorizontal: theme.spacing.lg,
-    paddingBottom: theme.spacing.md,
+    paddingTop: 52,
+    paddingHorizontal: 20,
+    paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.borderSubtle,
+    borderBottomColor: 'rgba(255,255,255,0.07)',
+    backgroundColor: '#151515',
   },
-  logoRow: {
+  brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.sm,
-    marginBottom: theme.spacing.md,
+    gap: 10,
+    marginBottom: 16,
   },
-  logoBox: {
-    width: 40,
-    height: 40,
-    borderRadius: theme.radius.sm,
-    backgroundColor: `${theme.colors.primary}15`,
+  brandIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: `${theme.colors.primary}20`,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  titleBox: {
-    flex: 1,
-  },
-  appName: {
+  brandName: {
     color: theme.colors.text,
-    fontSize: theme.typography.size.lg,
-    fontWeight: theme.typography.weight.bold,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.2,
   },
-  tagline: {
+  brandTagline: {
     color: theme.colors.textMuted,
-    fontSize: theme.typography.size.xs,
+    fontSize: 10,
+    marginTop: 1,
   },
   userCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.sm,
-    padding: theme.spacing.sm,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.md,
-    marginTop: theme.spacing.xs,
+    gap: 12,
+    backgroundColor: `${theme.colors.primary}12`,
+    borderRadius: 12,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: `${theme.colors.primary}25`,
   },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: theme.colors.primaryDark,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: `${theme.colors.primary}50`,
   },
   avatarText: {
     color: theme.colors.primary,
-    fontWeight: 'bold',
-    fontSize: 14,
+    fontWeight: '700',
+    fontSize: 15,
   },
   userInfo: {
     flex: 1,
   },
   userName: {
     color: theme.colors.text,
-    fontSize: theme.typography.size.sm,
-    fontWeight: theme.typography.weight.bold,
+    fontSize: 14,
+    fontWeight: '600',
   },
   userEmail: {
     color: theme.colors.textMuted,
-    fontSize: theme.typography.size.xs,
+    fontSize: 11,
+    marginTop: 2,
+  },
+  activeBadge: {
+    backgroundColor: `${theme.colors.primary}25`,
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderWidth: 1,
+    borderColor: `${theme.colors.primary}40`,
+  },
+  activeBadgeText: {
+    color: theme.colors.primary,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   scroll: {
     flex: 1,
-    paddingHorizontal: theme.spacing.lg,
+  },
+  scrollContent: {
+    paddingHorizontal: 14,
+    paddingTop: 8,
+  },
+  sectionHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+    marginBottom: 6,
+    gap: 10,
   },
   sectionHeader: {
     color: theme.colors.primary,
-    fontSize: theme.typography.size.xs,
-    fontWeight: 'bold',
+    fontSize: 10,
+    fontWeight: '700',
     textTransform: 'uppercase',
-    marginTop: theme.spacing.md,
-    marginBottom: theme.spacing.xs,
-    letterSpacing: 1.2,
+    letterSpacing: 1.4,
+  },
+  sectionDivider: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.05)',
   },
   menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderRadius: theme.radius.sm,
+    gap: 12,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    marginVertical: 1,
+  },
+  menuIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   menuText: {
     color: theme.colors.text,
-    fontSize: theme.typography.size.sm,
+    fontSize: 14,
+    fontWeight: '500',
+    flex: 1,
   },
-  settingsItem: {
+  badge: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  badgeText: {
+    color: '#000',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: theme.spacing.sm,
+    gap: 12,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    marginVertical: 1,
   },
-  settingsLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.md,
-  },
-  settingsValue: {
+  settingValue: {
     color: theme.colors.textSecondary,
-    fontSize: theme.typography.size.xs,
-    fontWeight: 'bold',
+    fontSize: 12,
+    fontWeight: '600',
   },
   allowedText: {
     color: theme.colors.success,
@@ -321,20 +357,20 @@ const styles = StyleSheet.create({
     color: theme.colors.danger,
   },
   footer: {
-    padding: theme.spacing.lg,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.borderSubtle,
+    borderTopColor: 'rgba(255,255,255,0.07)',
     alignItems: 'center',
-    justifyContent: 'center',
     backgroundColor: '#0a0a0a',
   },
   footerVersion: {
     color: theme.colors.textMuted,
-    fontSize: theme.typography.size.xs,
+    fontSize: 11,
   },
   footerCredit: {
     color: theme.colors.textSecondary,
-    fontSize: theme.typography.size.xs,
-    marginTop: theme.spacing.xxs,
+    fontSize: 11,
+    marginTop: 3,
   },
 });
