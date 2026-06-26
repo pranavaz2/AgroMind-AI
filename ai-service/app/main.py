@@ -7,10 +7,13 @@ from app.core.config import get_settings
 from app.core.dependencies import get_leaf_model
 from app.routes import health_routes, prediction_routes
 from app.routers import auth, community, farms, notifications, scans, upload, voice, weather
+from init_db import init_db
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Auto-create all database tables on startup
+    init_db()
     get_leaf_model()
     yield
 
