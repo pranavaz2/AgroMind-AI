@@ -240,6 +240,45 @@ export default function ResultScreen({ navigation, route }) {
           </View>
         </View>
 
+        {/* Action Toolbar */}
+        <View style={styles.actionToolbar}>
+          <TouchableOpacity
+            style={styles.actionToolbarButton}
+            onPress={() => Alert.alert('Scan Saved', 'This scan result has been successfully saved to your history.')}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.actionToolbarIconBox, { backgroundColor: theme.colors.primaryGlow }]}>
+              <Ionicons name="bookmark-outline" size={20} color={theme.colors.primary} />
+            </View>
+            <Text style={styles.actionToolbarLabel}>Save Scan</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionToolbarButton}
+            onPress={() => {
+              setShareText(defaultShareBody);
+              setShareVisible(true);
+            }}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.actionToolbarIconBox, { backgroundColor: theme.colors.infoSoft }]}>
+              <Ionicons name="share-social-outline" size={20} color={theme.colors.info} />
+            </View>
+            <Text style={styles.actionToolbarLabel}>Share Result</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.actionToolbarButton}
+            onPress={() => Alert.alert('PDF Report', 'PDF Report generation is coming soon in the next release!')}
+            activeOpacity={0.8}
+          >
+            <View style={[styles.actionToolbarIconBox, { backgroundColor: theme.colors.warningSoft }]}>
+              <Ionicons name="document-text-outline" size={20} color={theme.colors.warning} />
+            </View>
+            <Text style={styles.actionToolbarLabel}>Generate PDF</Text>
+          </TouchableOpacity>
+        </View>
+
         <ConfidenceVisualization
           confidence={confidencePercent}
           severity={severity}
@@ -307,19 +346,6 @@ export default function ResultScreen({ navigation, route }) {
             category={diseaseCategory}
           />
         )}
-
-        {/* Share to Community button */}
-        <TouchableOpacity
-          onPress={() => {
-            setShareText(defaultShareBody);
-            setShareVisible(true);
-          }}
-          activeOpacity={0.85}
-          style={styles.shareButton}
-        >
-          <Ionicons name="people-outline" size={18} color={theme.colors.primary} />
-          <Text style={styles.shareButtonText}>Share to Community</Text>
-        </TouchableOpacity>
 
         {/* Scan again button */}
         <TouchableOpacity onPress={() => navigation.goBack()} activeOpacity={0.85} style={styles.scanAgainOuter}>
@@ -868,6 +894,37 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.size.base,
     fontWeight: theme.typography.weight.heavy,
     letterSpacing: theme.typography.letterSpacing.wide,
+  },
+
+  // ── Action Toolbar ──
+  actionToolbar: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+  actionToolbarButton: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    ...theme.shadows.sm,
+  },
+  actionToolbarIconBox: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+    marginBottom: 6,
+  },
+  actionToolbarLabel: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.bold,
   },
 });
 

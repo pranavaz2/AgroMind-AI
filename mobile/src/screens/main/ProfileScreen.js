@@ -69,25 +69,15 @@ export default function ProfileScreen({ navigation }) {
 
         {/* Account info */}
         <View style={styles.infoCard}>
-          <View style={styles.infoHeader}>
+          <View style={styles.infoRow}>
             <View style={styles.infoIconBox}>
-              <Ionicons name="person-outline" size={20} color={theme.colors.info} />
+              <Ionicons name="calendar-outline" size={20} color={theme.colors.primary} />
             </View>
-            <Text style={styles.sectionTitle}>{t('profile.accountInfo')}</Text>
-          </View>
-          <View style={styles.infoGrid}>
-            <View style={styles.infoItem}>
-              <Text style={styles.infoLabel}>{t('profile.status')}</Text>
-              <View style={styles.statusRow}>
-                <View style={styles.statusDot} />
-                <Text style={styles.infoValue}>{user?.status || t('common.active')}</Text>
-              </View>
-            </View>
-            <View style={styles.infoItem}>
+            <View style={styles.infoTextContainer}>
               <Text style={styles.infoLabel}>{t('profile.memberSince')}</Text>
               <Text style={styles.infoValue}>
                 {user?.createdAt
-                  ? new Date(user.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+                  ? new Date(user.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
                   : '—'}
               </Text>
             </View>
@@ -231,11 +221,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.borderSubtle,
   },
-  infoHeader: {
+  infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.md,
-    marginBottom: theme.spacing.md,
+  },
+  infoTextContainer: {
+    flex: 1,
   },
   infoIconBox: {
     width: 40,
@@ -243,22 +235,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: theme.colors.infoSoft,
+    backgroundColor: theme.colors.primaryGlow,
   },
   sectionTitle: {
     color: theme.colors.text,
     fontSize: theme.typography.size.lg,
     fontWeight: theme.typography.weight.black,
-  },
-  infoGrid: {
-    flexDirection: 'row',
-    gap: theme.spacing.md,
-  },
-  infoItem: {
-    flex: 1,
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.md,
-    backgroundColor: theme.colors.surfaceSoft,
   },
   infoLabel: {
     color: theme.colors.textMuted,
@@ -268,22 +250,10 @@ const styles = StyleSheet.create({
     letterSpacing: theme.typography.letterSpacing.wide,
   },
   infoValue: {
-    marginTop: theme.spacing.xs,
+    marginTop: 2,
     color: theme.colors.text,
     fontSize: theme.typography.size.md,
     fontWeight: theme.typography.weight.heavy,
-  },
-  statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.xs,
-    marginTop: theme.spacing.xs,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: theme.colors.success,
   },
 
   // ── Stats ──

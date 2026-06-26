@@ -17,6 +17,7 @@ export const translations = {
       noData: 'No information available.',
       back: 'Back',
       close: 'Close',
+      goBack: 'Go Back',
     },
     tabs: {
       home: 'Home',
@@ -61,6 +62,7 @@ export const translations = {
       pestControl: 'Pest control',
       recentScans: 'Recent scans',
       viewAll: 'View all',
+      askCta: 'Ask AgroMind AI',
     },
     profile: {
       eyebrow: 'My profile',
@@ -221,6 +223,11 @@ export const translations = {
       sec6Title: '6. Contact Information',
       sec6Text: 'If you have any questions, concerns, or requests regarding this Privacy Policy, please contact our support team at:',
     },
+    community: {
+      comingSoonTitle: 'Community Forums',
+      comingSoonDesc: 'We are building an interactive space for farmers to share crop wisdom, post field questions, and connect with local agricultural experts.',
+      underDevelopment: 'Under Active Development',
+    },
     terms: {
       title: 'Terms & Conditions',
       lastUpdated: 'Last Updated: June 26, 2026',
@@ -255,6 +262,7 @@ export const translations = {
       noData: 'വിവരങ്ങൾ ലഭ്യമല്ല.',
       back: 'പിന്നോട്ട്',
       close: 'അടക്കുക',
+      goBack: 'പിന്നോട്ട് പോകുക',
     },
     tabs: {
       home: 'ഹോം',
@@ -299,6 +307,7 @@ export const translations = {
       pestControl: 'കീടനിയന്ത്രണം',
       recentScans: 'സമീപകാല സ്കാനുകൾ',
       viewAll: 'എല്ലാം കാണുക',
+      askCta: 'AgroMind AI-നോട് ചോദിക്കുക',
     },
     profile: {
       eyebrow: 'എന്റെ പ്രൊഫൈൽ',
@@ -361,6 +370,11 @@ export const translations = {
       reminders: 'കൃഷി ഓർമ്മപ്പെടുത്തലുകൾ',
       remindersDesc: 'നനയ്ക്കൽ, വളമിടൽ തുടങ്ങിയ ജോലികൾക്കുള്ള ഓർമ്മപ്പെടുത്തൽ.',
     },
+    community: {
+      comingSoonTitle: 'കൂട്ടായ്മ ചർച്ചകൾ',
+      comingSoonDesc: 'കർഷകർക്ക് അറിവുകൾ പങ്കുവെക്കാനും സംശയങ്ങൾ ചോദിക്കാനും വിദഗ്ദ്ധരുമായി ബന്ധപ്പെടാനുമുള്ള ഒരു വേദി ഞങ്ങൾ ഒരുക്കുകയാണ്.',
+      underDevelopment: 'നിർമ്മാണത്തിൽ',
+    },
   },
   hi: {
     common: {
@@ -373,6 +387,7 @@ export const translations = {
       noData: 'कोई जानकारी उपलब्ध नहीं है।',
       back: 'पीछे',
       close: 'बंद करें',
+      goBack: 'पीछे जाएं',
     },
     tabs: {
       home: 'होम',
@@ -417,6 +432,7 @@ export const translations = {
       pestControl: 'कीट नियंत्रण',
       recentScans: 'हाल के स्कैन',
       viewAll: 'सभी देखें',
+      askCta: 'AgroMind AI से पूछें',
     },
     profile: {
       eyebrow: 'मेरी प्रोफाइल',
@@ -479,6 +495,11 @@ export const translations = {
       reminders: 'खेती के रिमाइंडर',
       remindersDesc: 'सिंचाई, खाद डालने और मिट्टी के परीक्षण के रिमाइंडर।',
     },
+    community: {
+      comingSoonTitle: 'सामुदायिक मंच',
+      comingSoonDesc: 'हम किसानों के लिए फसल ज्ञान साझा करने, खेत के सवाल पूछने और स्थानीय कृषि विशेषज्ञों से जुड़ने के लिए एक इंटरैक्टिव स्थान बना रहे हैं।',
+      underDevelopment: 'सक्रिय विकास के तहत',
+    },
   },
   ta: {
     common: {
@@ -491,6 +512,7 @@ export const translations = {
       noData: 'தகவல் எதுவும் இல்லை.',
       back: 'பின்செல்',
       close: 'மூடு',
+      goBack: 'பின்செல்லவும்',
     },
     tabs: {
       home: 'முகப்பு',
@@ -535,6 +557,7 @@ export const translations = {
       pestControl: 'பூச்சி கட்டுப்பாடு',
       recentScans: 'சமீபத்திய ஸ்கேன்கள்',
       viewAll: 'அனைத்தையும் காண்க',
+      askCta: 'AgroMind AI-ஐக் கேளுங்கள்',
     },
     profile: {
       eyebrow: 'என் சுயவிவரம்',
@@ -596,6 +619,11 @@ export const translations = {
       diseaseAlertsDesc: 'அருகிலுள்ள பண்ணைகளில் ஏற்படும் நோய்கள் குறித்த அறிவிப்புகள்.',
       reminders: 'விவசாய நினைவூட்டல்கள்',
       remindersDesc: 'நீர்ப்பாசனம் மற்றும் உரம் இடுவதற்கான நினைவூட்டல்கள்.',
+    },
+    community: {
+      comingSoonTitle: 'சமூக மன்றம்',
+      comingSoonDesc: 'விவசாயிகள் பயிர் அறிவைப் பகிர்ந்து கொள்ளவும், பண்ணை கேள்விகளை இடுகையிடவும் மற்றும் உள்ளூர் விவசாய நிபுணர்களுடன் இணைவதற்கும் ஒரு ஊடாடும் இடத்தை நாங்கள் உருவாக்கி வருகிறோம்.',
+      underDevelopment: 'செயலில் உள்ள வளர்ச்சி',
     },
   },
 };

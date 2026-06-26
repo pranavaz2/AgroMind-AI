@@ -104,6 +104,17 @@ export default function HistoryScreen({ navigation }) {
     });
   }
 
+  function formatDiseaseName(name) {
+    if (!name) return 'Unknown';
+    const parts = name.split('___');
+    if (parts.length === 2) {
+      const crop = parts[0].replace(/_/g, ' ').trim();
+      const disease = parts[1].replace(/_/g, ' ').replace(/Leaf/gi, '').trim();
+      return `${crop} • ${disease}`;
+    }
+    return name.replace(/___/g, ' • ').replace(/_/g, ' ');
+  }
+
   // ── Render a single scan card ──────────────────────────────────────
   function renderScanCard({ item }) {
     const sevColor = severityColors[item.severity] || theme.colors.textMuted;
@@ -128,7 +139,7 @@ export default function HistoryScreen({ navigation }) {
         {/* Info */}
         <View style={styles.cardContent}>
           <Text style={styles.cardDisease} numberOfLines={1}>
-            {item.diseaseName || item.cropName || 'Unknown'}
+            {formatDiseaseName(item.diseaseName || item.cropName)}
           </Text>
           <Text style={styles.cardDate}>{formatDate(item.createdAt)}</Text>
           <View style={styles.cardBadgeRow}>
@@ -139,9 +150,9 @@ export default function HistoryScreen({ navigation }) {
               </View>
             )}
             {item.confidence && (
-              <View style={styles.confidenceBadge}>
-                <Text style={styles.confidenceBadgeText}>{Math.round(item.confidence)}%</Text>
-              </View>
+              <Text style={styles.confidenceText}>
+                {Math.round(item.confidence)}% match
+              </Text>
             )}
           </View>
         </View>
@@ -287,9 +298,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: theme.spacing.sm,
     marginHorizontal: theme.spacing.lg,
-    marginBottom: theme.spacing.md,
+    marginTop: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
     paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
+    height: 48,
+    minHeight: 48,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
@@ -353,6 +366,7 @@ const styles = StyleSheet.create({
   },
   cardBadgeRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: theme.spacing.xs,
     marginTop: theme.spacing.xs,
   },
@@ -374,16 +388,12 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.size.xs,
     fontWeight: theme.typography.weight.bold,
   },
-  confidenceBadge: {
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 2,
-    borderRadius: theme.radius.round,
-    backgroundColor: theme.colors.primaryGlow,
-  },
-  confidenceBadgeText: {
-    color: theme.colors.primary,
+  confidenceText: {
+    color: theme.colors.textSecondary,
     fontSize: theme.typography.size.xs,
     fontWeight: theme.typography.weight.bold,
+    marginLeft: theme.spacing.xs,
+    alignSelf: 'center',
   },
 
   // ── Empty ──

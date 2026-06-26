@@ -35,8 +35,6 @@ function getGreetingKey() {
 const quickActions = [
   { id: 'scan', icon: 'scan', labelKey: 'home.scanLeaf', color: theme.colors.primary, route: MAIN_ROUTES.SCAN },
   { id: 'history', icon: 'time-outline', labelKey: 'home.history', color: theme.colors.info, route: MAIN_ROUTES.HISTORY },
-  { id: 'tips', icon: 'bulb-outline', labelKey: 'home.farmTips', color: theme.colors.warning },
-  { id: 'weather', icon: 'partly-sunny-outline', labelKey: 'home.weather', color: theme.colors.success },
 ];
 
 function getWeatherIcon(condition = '') {
@@ -459,13 +457,14 @@ export default function HomeScreen({ navigation }) {
               </Text>
             </View>
           </View>
-          <View style={styles.assistantChips}>
-            {['home.treatmentTips', 'home.wateringGuide', 'home.pestControl'].map((chip) => (
-              <View key={chip} style={styles.chip}>
-                <Text style={styles.chipText}>{t(chip)}</Text>
-              </View>
-            ))}
-          </View>
+          <TouchableOpacity
+            style={styles.assistantCta}
+            onPress={() => navigation.navigate(MAIN_ROUTES.ASSISTANT)}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.assistantCtaText}>{t('home.askCta') || 'Ask AgroMind AI'}</Text>
+            <Ionicons name="arrow-forward" size={16} color={theme.colors.background} />
+          </TouchableOpacity>
         </View>
 
         {/* Recent scans */}
@@ -1007,24 +1006,21 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.size.md,
     lineHeight: theme.typography.lineHeight.md,
   },
-  assistantChips: {
+  assistantCta: {
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
+    height: 48,
+    minHeight: 48,
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: theme.spacing.xs,
     marginTop: theme.spacing.md,
   },
-  chip: {
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.round,
-    backgroundColor: theme.colors.surfaceSoft,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  chipText: {
-    color: theme.colors.textSecondary,
+  assistantCtaText: {
+    color: theme.colors.background,
+    fontWeight: 'bold',
     fontSize: theme.typography.size.sm,
-    fontWeight: theme.typography.weight.semibold,
   },
 
   // ── Recent scans ──

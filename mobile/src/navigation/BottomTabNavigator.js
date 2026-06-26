@@ -31,7 +31,6 @@ import { MAIN_ROUTES } from '../constants/routes';
 import { theme } from '../constants/theme';
 import { useLanguage } from '../context/LanguageContext';
 import AssistantScreen from '../screens/main/AssistantScreen';
-import CommunityScreen from '../screens/main/CommunityScreen';
 import HistoryScreen from '../screens/main/HistoryScreen';
 import HomeScreen from '../screens/main/HomeScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
@@ -88,7 +87,6 @@ export default function BottomTabNavigator() {
     [MAIN_ROUTES.HOME]: t('tabs.home'),
     [MAIN_ROUTES.SCAN]: t('tabs.scan'),
     [MAIN_ROUTES.HISTORY]: t('tabs.history'),
-    [MAIN_ROUTES.COMMUNITY]: t('tabs.community'),
     [MAIN_ROUTES.ASSISTANT]: t('tabs.assistant'),
     [MAIN_ROUTES.PROFILE]: t('tabs.profile'),
   };
@@ -138,7 +136,6 @@ export default function BottomTabNavigator() {
       <Tab.Screen name={MAIN_ROUTES.HOME} component={HomeScreen} />
       <Tab.Screen name={MAIN_ROUTES.SCAN} component={ScanScreen} />
       <Tab.Screen name={MAIN_ROUTES.HISTORY} component={HistoryScreen} />
-      <Tab.Screen name={MAIN_ROUTES.COMMUNITY} component={CommunityScreen} />
       <Tab.Screen name={MAIN_ROUTES.ASSISTANT} component={AssistantScreen} />
       <Tab.Screen name={MAIN_ROUTES.PROFILE} component={ProfileScreen} />
     </Tab.Navigator>

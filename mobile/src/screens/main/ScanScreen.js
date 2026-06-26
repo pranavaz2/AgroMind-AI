@@ -15,6 +15,7 @@ export default function ScanScreen({ navigation }) {
   const [isPickingImage, setIsPickingImage] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [showTips, setShowTips] = useState(false);
 
   async function pickFromGallery() {
     setErrorMessage('');
@@ -169,14 +170,50 @@ export default function ScanScreen({ navigation }) {
               <Text style={styles.emptyText}>
                 Use a focused, well-lit leaf photo for more accurate AI results.
               </Text>
-              {/* Tips row */}
-              <View style={styles.tipsRow}>
-                {['Close-up', 'Good light', 'Steady hand'].map((tip) => (
-                  <View key={tip} style={styles.tipChip}>
-                    <Ionicons name="checkmark" size={12} color={theme.colors.primary} />
-                    <Text style={styles.tipChipText}>{tip}</Text>
-                  </View>
-                ))}
+            </View>
+          )}
+        </View>
+
+        {/* Expandable Scan Tips Card */}
+        <View style={styles.tipsContainer}>
+          <TouchableOpacity
+            style={styles.tipsHeader}
+            onPress={() => setShowTips(!showTips)}
+            activeOpacity={0.8}
+          >
+            <View style={styles.tipsHeaderLeft}>
+              <Ionicons name="bulb-outline" size={20} color={theme.colors.primary} />
+              <Text style={styles.tipsHeaderTitle}>Scan Tips</Text>
+            </View>
+            <Ionicons
+              name={showTips ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={theme.colors.textSecondary}
+            />
+          </TouchableOpacity>
+
+          {showTips && (
+            <View style={styles.tipsBody}>
+              <View style={styles.tipItem}>
+                <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.primary} />
+                <View style={styles.tipTextBlock}>
+                  <Text style={styles.tipTitle}>Close-up View</Text>
+                  <Text style={styles.tipDesc}>Position your camera 15-20 cm away from the affected area of the leaf.</Text>
+                </View>
+              </View>
+              <View style={styles.tipItem}>
+                <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.primary} />
+                <View style={styles.tipTextBlock}>
+                  <Text style={styles.tipTitle}>Good Lighting</Text>
+                  <Text style={styles.tipDesc}>Ensure indirect bright daylight is cast on the leaf (avoid direct harsh flash).</Text>
+                </View>
+              </View>
+              <View style={styles.tipItem}>
+                <Ionicons name="checkmark-circle-outline" size={16} color={theme.colors.primary} />
+                <View style={styles.tipTextBlock}>
+                  <Text style={styles.tipTitle}>Steady Hand</Text>
+                  <Text style={styles.tipDesc}>Focus clearly and hold the phone steady to avoid motion blur.</Text>
+                </View>
               </View>
             </View>
           )}
@@ -199,7 +236,7 @@ export default function ScanScreen({ navigation }) {
             disabled={isPickingImage || isAnalyzing}
           >
             <View style={styles.actionIconBox}>
-              <Ionicons name="images-outline" size={22} color={theme.colors.info} />
+              <Ionicons name="images-outline" size={26} color={theme.colors.info} />
             </View>
             <Text style={styles.actionLabel}>Gallery</Text>
           </TouchableOpacity>
@@ -211,7 +248,7 @@ export default function ScanScreen({ navigation }) {
             disabled={isPickingImage || isAnalyzing}
           >
             <View style={[styles.actionIconBox, { backgroundColor: theme.colors.primaryGlow }]}>
-              <Ionicons name="camera-outline" size={22} color={theme.colors.primary} />
+              <Ionicons name="camera-outline" size={26} color={theme.colors.primary} />
             </View>
             <Text style={styles.actionLabel}>Camera</Text>
           </TouchableOpacity>
@@ -390,24 +427,56 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 260,
   },
-  tipsRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.xs,
-    marginTop: theme.spacing.lg,
+  tipsContainer: {
+    marginTop: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    overflow: 'hidden',
   },
-  tipChip: {
+  tipsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing.xxs,
-    paddingHorizontal: theme.spacing.sm,
-    paddingVertical: theme.spacing.xxs,
-    borderRadius: theme.radius.round,
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.md,
+  },
+  tipsHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+  },
+  tipsHeaderTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.md,
+    fontWeight: theme.typography.weight.bold,
+  },
+  tipsBody: {
+    padding: theme.spacing.md,
+    borderTopWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    gap: theme.spacing.md,
     backgroundColor: theme.colors.surfaceSoft,
   },
-  tipChipText: {
-    color: theme.colors.textSecondary,
+  tipItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: theme.spacing.sm,
+  },
+  tipTextBlock: {
+    flex: 1,
+  },
+  tipTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+    fontWeight: theme.typography.weight.bold,
+  },
+  tipDesc: {
+    marginTop: 2,
+    color: theme.colors.textMuted,
     fontSize: theme.typography.size.xs,
-    fontWeight: theme.typography.weight.semibold,
+    lineHeight: 16,
   },
 
   // ── Error ──

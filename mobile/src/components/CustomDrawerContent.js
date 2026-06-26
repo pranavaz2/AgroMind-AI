@@ -97,9 +97,6 @@ export default function CustomDrawerContent({ onClose }) {
               <Text style={styles.userName} numberOfLines={1}>{user?.fullName}</Text>
               <Text style={styles.userEmail} numberOfLines={1}>{user?.email}</Text>
             </View>
-            <View style={styles.activeBadge}>
-              <Text style={styles.activeBadgeText}>PRO</Text>
-            </View>
           </View>
         )}
       </View>
@@ -116,6 +113,7 @@ export default function CustomDrawerContent({ onClose }) {
         <MenuItem icon="scan-outline" iconColor={theme.colors.success} label={t('tabs.scan') || 'Scan Crop'} onPress={() => goTab(MAIN_ROUTES.SCAN)} />
         <MenuItem icon="time-outline" iconColor={theme.colors.info} label={t('tabs.history') || 'Scan History'} onPress={() => goTab(MAIN_ROUTES.HISTORY)} />
         <MenuItem icon="person-outline" iconColor={theme.colors.textSecondary} label={t('tabs.profile') || 'Profile'} onPress={() => goTab(MAIN_ROUTES.PROFILE)} />
+        <MenuItem icon="people-outline" iconColor={theme.colors.primary} label={t('tabs.community') || 'Community Forums'} onPress={() => go(MAIN_ROUTES.COMMUNITY)} />
 
         {/* Settings */}
         <SectionHeader label={t('drawer.settings') || 'Settings'} />
@@ -139,9 +137,7 @@ export default function CustomDrawerContent({ onClose }) {
       </ScrollView>
 
       {/* ── Footer ── */}
-      <View style={styles.footer}>
-        <Text style={styles.footerCredit}>Made with ❤️ in India</Text>
-      </View>
+      <View style={styles.footer} />
     </View>
   );
 }

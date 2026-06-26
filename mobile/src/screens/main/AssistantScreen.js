@@ -75,6 +75,7 @@ export default function AssistantScreen() {
   const [isSpeakingId, setIsSpeakingId] = useState(null);
   const [error, setError] = useState('');
   const [language, setLanguage] = useState(mapCodeToLanguage(currentLanguage));
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
   useEffect(() => {
@@ -315,19 +316,53 @@ export default function AssistantScreen() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.languageRow}>
-          {['english', 'hindi', 'malayalam'].map((item) => (
-            <TouchableOpacity
-              key={item}
-              style={[styles.languageChip, language === item && styles.languageChipActive]}
-              onPress={() => setLanguage(item)}
-              activeOpacity={0.82}
-            >
-              <Text style={[styles.languageText, language === item && styles.languageTextActive]}>
-                {item[0].toUpperCase() + item.slice(1)}
+        <View style={styles.dropdownContainer}>
+          <TouchableOpacity
+            style={styles.dropdownHeader}
+            onPress={() => setIsDropdownOpen(!isDropdownOpen)}
+            activeOpacity={0.85}
+          >
+            <View style={styles.dropdownHeaderLeft}>
+              <Ionicons name="language-outline" size={18} color={theme.colors.primary} />
+              <Text style={styles.dropdownHeaderText}>
+                Language: {language ? language[0].toUpperCase() + language.slice(1) : 'English'}
               </Text>
-            </TouchableOpacity>
-          ))}
+            </View>
+            <Ionicons
+              name={isDropdownOpen ? 'chevron-up' : 'chevron-down'}
+              size={16}
+              color={theme.colors.textMuted}
+            />
+          </TouchableOpacity>
+
+          {isDropdownOpen && (
+            <View style={styles.dropdownList}>
+              {['english', 'hindi', 'malayalam'].map((item) => (
+                <TouchableOpacity
+                  key={item}
+                  style={[
+                    styles.dropdownItem,
+                    language === item && styles.dropdownItemActive,
+                  ]}
+                  onPress={() => {
+                    setLanguage(item);
+                    setIsDropdownOpen(false);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Text style={[
+                    styles.dropdownItemText,
+                    language === item && styles.dropdownItemTextActive,
+                  ]}>
+                    {item[0].toUpperCase() + item.slice(1)}
+                  </Text>
+                  {language === item && (
+                    <Ionicons name="checkmark" size={16} color={theme.colors.primary} />
+                  )}
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
         </View>
 
         <FlatList
@@ -445,33 +480,66 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     backgroundColor: theme.colors.primary,
   },
-  languageRow: {
-    flexDirection: 'row',
-    gap: theme.spacing.xs,
-    paddingHorizontal: theme.spacing.lg,
-    paddingVertical: theme.spacing.sm,
+  dropdownContainer: {
+    marginHorizontal: theme.spacing.lg,
+    marginVertical: theme.spacing.xs,
+    position: 'relative',
+    zIndex: 1000,
   },
-  languageChip: {
-    flex: 1,
-    minHeight: 34,
+  dropdownHeader: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: theme.radius.round,
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    height: 48,
+    borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderSubtle,
   },
-  languageChipActive: {
-    backgroundColor: theme.colors.primaryGlow,
-    borderColor: theme.colors.primary,
+  dropdownHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
   },
-  languageText: {
-    color: theme.colors.textMuted,
-    fontSize: theme.typography.size.xs,
+  dropdownHeaderText: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
     fontWeight: theme.typography.weight.bold,
   },
-  languageTextActive: {
+  dropdownList: {
+    position: 'absolute',
+    top: 52,
+    left: 0,
+    right: 0,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+    overflow: 'hidden',
+    zIndex: 2000,
+    ...theme.shadows.md,
+  },
+  dropdownItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    height: 44,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.borderSubtle,
+  },
+  dropdownItemActive: {
+    backgroundColor: theme.colors.surfaceSoft,
+  },
+  dropdownItemText: {
+    color: theme.colors.textSecondary,
+    fontSize: theme.typography.size.sm,
+    fontWeight: theme.typography.weight.semibold,
+  },
+  dropdownItemTextActive: {
     color: theme.colors.primary,
+    fontWeight: theme.typography.weight.bold,
   },
   messages: {
     paddingHorizontal: theme.spacing.lg,
