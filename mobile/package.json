@@ -47,9 +47,9 @@
   },
   "private": true,
   "devDependencies": {
-    "@babel/plugin-transform-class-properties": "^8.0.1",
-    "@babel/plugin-transform-private-methods": "^8.0.1",
-    "@babel/plugin-transform-private-property-in-object": "^8.0.1",
+    "@babel/plugin-transform-class-properties": "^7.24.7",
+    "@babel/plugin-transform-private-methods": "^7.24.7",
+    "@babel/plugin-transform-private-property-in-object": "^7.24.7",
     "babel-preset-expo": "^56.0.15"
   }
 }
