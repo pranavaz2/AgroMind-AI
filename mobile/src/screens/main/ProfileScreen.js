@@ -6,6 +6,7 @@ import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { DrawerActions } from '../../navigation/DrawerNavigator';
 
 function getInitials(name) {
   if (!name) return '??';
@@ -53,7 +54,7 @@ export default function ProfileScreen({ navigation }) {
           </View>
           <TouchableOpacity
             style={styles.menuButton}
-            onPress={() => navigation.openDrawer()}
+            onPress={() => DrawerActions.open()}
             activeOpacity={0.8}
           >
             <Ionicons name="menu" size={26} color={theme.colors.text} />

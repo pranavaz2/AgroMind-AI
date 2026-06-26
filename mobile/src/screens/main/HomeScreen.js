@@ -23,6 +23,7 @@ import { getUserFarms } from '../../services/farmService';
 import { getCurrentWeather } from '../../services/weatherService';
 import { getStoredLocation, saveCurrentLocation, saveManualLocation } from '../../services/locationService';
 import { scheduleWeatherAlerts, triggerBackendWeatherAlerts } from '../../services/notificationService';
+import { DrawerActions } from '../../navigation/DrawerNavigator';
 
 function getGreetingKey() {
   const hour = new Date().getHours();
@@ -198,7 +199,7 @@ export default function HomeScreen({ navigation }) {
           </View>
           <TouchableOpacity
             style={styles.avatarBox}
-            onPress={() => navigation.openDrawer()}
+            onPress={() => DrawerActions.open()}
             activeOpacity={0.8}
           >
             <LinearGradient

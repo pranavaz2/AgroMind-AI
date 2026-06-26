@@ -1,29 +1,44 @@
-import React from 'react';
-import { createDrawerNavigator } from '@react-navigation/drawer';
-import CustomDrawerContent from '../components/CustomDrawerContent';
-import BottomTabNavigator from './BottomTabNavigator';
-import { theme } from '../constants/theme';
+/**
+ * DrawerNavigator.js
+ * ──────────────────
+ * Wraps the BottomTabNavigator in a pure React Native Animated drawer.
+ * No @react-navigation/drawer, no react-native-reanimated required.
+ * This keeps Expo Go happy while providing the same slide-in UX.
+ */
 
-const Drawer = createDrawerNavigator();
+import React, { useRef } from 'react';
+import { View } from 'react-native';
+import BottomTabNavigator from './BottomTabNavigator';
+import DrawerContainer from '../components/DrawerContainer';
+import CustomDrawerContent from '../components/CustomDrawerContent';
+
+// Global singleton so any screen can call DrawerNavigator.open()
+// without needing prop drilling.
+let _drawerRef = null;
+export const DrawerActions = {
+  open: () => _drawerRef && _drawerRef.open(),
+  close: () => _drawerRef && _drawerRef.close(),
+};
 
 export default function DrawerNavigator() {
+  const drawerRef = useRef(null);
+
+  // Register global ref once mounted
+  const onRef = (ref) => {
+    drawerRef.current = ref;
+    _drawerRef = ref;
+  };
+
   return (
-    <Drawer.Navigator
-      drawerContent={(props) => <CustomDrawerContent {...props} />}
-      screenOptions={{
-        headerShown: false,
-        drawerStyle: {
-          backgroundColor: '#121212',
-          width: '82%',
-        },
-        drawerType: 'slide',
-        overlayColor: 'rgba(0, 0, 0, 0.7)',
-        sceneStyle: {
-          backgroundColor: '#121212',
-        },
-      }}
+    <DrawerContainer
+      ref={onRef}
+      drawerContent={
+        <CustomDrawerContent onClose={() => drawerRef.current && drawerRef.current.close()} />
+      }
     >
-      <Drawer.Screen name="Tabs" component={BottomTabNavigator} />
-    </Drawer.Navigator>
+      <View style={{ flex: 1 }}>
+        <BottomTabNavigator />
+      </View>
+    </DrawerContainer>
   );
 }
