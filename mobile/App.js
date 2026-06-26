@@ -34,6 +34,7 @@ LogBox.ignoreLogs([
   '`expo-notifications` functionality is not fully supported in Expo Go',
   'setLayoutAnimationEnabledExperimental is currently a no-op in the New Architecture',
   'Require cycle:',
+  "Passing an object as the argument to 'navigate' is deprecated. Use 'navigate(name, params, options)' instead.",
 ]);
 
 // Keep the native splash visible until we call hideAsync().

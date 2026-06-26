@@ -3,6 +3,7 @@ import {
   FlatList,
   LayoutAnimation,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
