@@ -4,15 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function RateAppScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
   const [rating, setRating] = useState(0);
   const [rated, setRated] = useState(false);
 
   const handleRateSubmit = () => {
     if (rating === 0) {
-      alert('Please select a star rating first.');
+      alert(t('rate.errorStar'));
       return;
     }
 
@@ -47,8 +49,8 @@ export default function RateAppScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Rate App</Text>
-        <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>{t('rate.title')}</Text>
+        <View style={{ width: theme.spacing.xl }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -57,34 +59,38 @@ export default function RateAppScreen() {
             <Ionicons name="star" size={54} color={theme.colors.warning} />
           </View>
 
-          <Text style={styles.title}>Enjoying AgroMind AI?</Text>
+          <Text style={styles.title}>{t('rate.question')}</Text>
           <Text style={styles.desc}>
-            Your ratings and reviews help other farmers discover our smart crop disease detection tools and improve agricultural productivity in local regions.
+            {t('rate.desc')}
           </Text>
 
           {rated ? (
             <View style={styles.successBlock}>
               <Ionicons name="checkmark-circle" size={40} color={theme.colors.success} />
-              <Text style={styles.successText}>Redirecting to the Store Review Flow...</Text>
+              <Text style={styles.successText}>{t('rate.success')}</Text>
             </View>
           ) : (
             <>
               {/* Rating stars */}
               <View style={styles.starRow}>
                 {[1, 2, 3, 4, 5].map((star) => (
-                  <TouchableOpacity key={star} onPress={() => setRating(star)} activeOpacity={0.7}>
+                  <TouchableOpacity
+                    key={star}
+                    onPress={() => setRating(star)}
+                    activeOpacity={0.7}
+                    style={styles.starTouchable}
+                  >
                     <Ionicons
                       name={star <= rating ? 'star' : 'star-outline'}
                       size={42}
                       color={star <= rating ? theme.colors.warning : theme.colors.textMuted}
-                      style={styles.starIcon}
                     />
                   </TouchableOpacity>
                 ))}
               </View>
 
               <TouchableOpacity style={styles.rateButton} onPress={handleRateSubmit} activeOpacity={0.8}>
-                <Text style={styles.rateButtonText}>Rate on Play Store</Text>
+                <Text style={styles.rateButtonText}>{t('rate.submit')}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -94,9 +100,9 @@ export default function RateAppScreen() {
         <View style={styles.infoBox}>
           <Ionicons name="sparkles-outline" size={20} color={theme.colors.primary} />
           <View style={styles.infoTextContainer}>
-            <Text style={styles.infoTitle}>Why your review matters</Text>
+            <Text style={styles.infoTitle}>{t('rate.whyTitle')}</Text>
             <Text style={styles.infoDesc}>
-              Ratings directly affect app visibility. When more farmers discover AgroMind, our community grows and localized weather and disease reporting becomes even more accurate!
+              {t('rate.whyDesc')}
             </Text>
           </View>
         </View>
@@ -117,7 +123,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text,
@@ -160,16 +169,20 @@ const styles = StyleSheet.create({
   },
   starRow: {
     flexDirection: 'row',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.xs,
     marginBottom: theme.spacing.xl,
   },
-  starIcon: {
-    marginHorizontal: 2,
+  starTouchable: {
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   rateButton: {
     backgroundColor: theme.colors.primary,
     borderRadius: theme.radius.md,
     height: 48,
+    minHeight: 48,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -205,11 +218,11 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontSize: theme.typography.size.xs,
     fontWeight: 'bold',
-    marginBottom: 2,
+    marginBottom: theme.spacing.xxs,
   },
   infoDesc: {
     color: theme.colors.textSecondary,
-    fontSize: 10,
+    fontSize: theme.typography.size.xs,
     lineHeight: theme.typography.lineHeight.base,
   },
 });

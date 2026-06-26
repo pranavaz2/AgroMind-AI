@@ -19,10 +19,22 @@
 
 import * as FileSystem from 'expo-file-system';
 import { Asset } from 'expo-asset';
+import Constants from 'expo-constants';
 
-// Expo Go cannot load custom native TFLite modules. Keep this null so scans
-// use the server fallback while the app runs in the Expo app on a phone.
-const loadTensorflowModel = null;
+// Dynamically check and require native TFLite module if not running in Expo Go.
+// We use a variable for the package name to prevent Metro from trying to resolve
+// the dependency statically at bundle time when it is missing from node_modules.
+let loadTensorflowModel = null;
+try {
+  const isExpoGo = Constants.executionEnvironment === 'storeClient';
+  if (!isExpoGo) {
+    const req = require;
+    const tflite = req('react-native-tflite');
+    loadTensorflowModel = tflite.loadTensorflowModel;
+  }
+} catch (e) {
+  // Gracefully fallback
+}
 
 // Bundled model assets
 const MODEL_ASSET = require('../../assets/model/leaf_disease.tflite');
@@ -88,8 +100,15 @@ export async function loadModel() {
       throw new Error('Could not resolve TFLite model asset to a local file path.');
     }
 
+    const isExpoGo = Constants.executionEnvironment === 'storeClient';
+    if (isExpoGo) {
+      loadError = 'TFLite native module is not supported in Expo Go.';
+      console.log('[OnDeviceModel] On-device TFLite is not supported in Expo Go. Server fallback active.');
+      return;
+    }
+
     if (!loadTensorflowModel) {
-      throw new Error('TFLite native module is not available in Expo Go. Server inference fallback is active.');
+      throw new Error('TFLite native module is not available in this build. Server inference fallback active.');
     }
 
     // Load TFLite model via react-native-tflite

@@ -7,8 +7,9 @@ import { LayoutAnimation, Platform, StyleSheet, Text, TouchableOpacity, UIManage
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../constants/theme';
 
-// Enable LayoutAnimation on Android
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+// Enable LayoutAnimation on Android on Old Architecture (not required/no-op on New Architecture/Fabric)
+const isNewArch = global.RN$Bridgeless || global.nativeFabricUIManager;
+if (!isNewArch && Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 

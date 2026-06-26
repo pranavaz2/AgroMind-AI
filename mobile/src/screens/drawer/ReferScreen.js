@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Alert,
-  Clipboard, // Fallback for standard RN clipboard
+  Clipboard,
   ScrollView,
   Share,
   StyleSheet,
@@ -13,26 +13,27 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ReferScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
   const referralLink = 'https://agromind.ai/invite?code=AGRO42';
-  const shareMessage = `Hey! I am using AgroMind AI to diagnose crop diseases and get smart farming tips. Try it out to save your crops: ${referralLink}`;
-
+  
   const handleNativeShare = async () => {
     try {
       const result = await Share.share({
-        message: shareMessage,
+        message: `${t('refer.giftDesc') || 'Invite your neighboring farmers to join AgroMind.'} ${referralLink}`,
         url: referralLink,
-        title: 'Join AgroMind AI',
+        title: t('refer.title') || 'Refer AgroMind',
       });
       if (result.action === Share.sharedAction) {
         // Shared successfully
       }
     } catch (error) {
-      Alert.alert('Error', 'Unable to share. Please try again.');
+      Alert.alert(t('common.error') || 'Error', t('common.retry') || 'Unable to share. Please try again.');
     }
   };
 
@@ -42,81 +43,106 @@ export default function ReferScreen() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSocialShare = (platform) => {
-    // Standard social share utilizes the native Share sheet, pre-filtering or prompting
-    handleNativeShare();
-  };
-
   return (
     <ScreenContainer padded={false}>
-      {/* Custom Header Row */}
+      {/* Header with accessible target */}
       <View style={styles.headerRow}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => navigation.goBack()}
+          activeOpacity={0.7}
+        >
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Refer AgroMind</Text>
-        <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>{t('refer.title') || 'Refer AgroMind'}</Text>
+        <View style={styles.backButtonPlaceholder} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Referral Illustration Card */}
+        {/* Referral Card */}
         <View style={styles.referCard}>
           <View style={styles.iconCircle}>
-            <Ionicons name="gift-outline" size={54} color={theme.colors.primary} />
+            <Ionicons name="gift-outline" size={48} color={theme.colors.primary} />
           </View>
-          <Text style={styles.referTitle}>Share & Help a Farmer</Text>
+          <Text style={styles.referTitle}>{t('refer.giftTitle') || 'Share & Help a Farmer'}</Text>
           <Text style={styles.referSub}>
-            Invite your neighboring farmers to join AgroMind. Together we can detect crop diseases, reduce pesticide costs, and increase crop yields.
+            {t('refer.giftDesc') || 'Invite neighboring farmers to join AgroMind.'}
           </Text>
         </View>
 
         {/* Link Copy Box */}
-        <Text style={styles.sectionLabel}>Your Invitation Link</Text>
+        <Text style={styles.sectionLabel}>{t('refer.linkTitle') || 'Your Invitation Link'}</Text>
         <View style={styles.linkContainer}>
           <Text style={styles.linkText} numberOfLines={1}>
             {referralLink}
           </Text>
-          <TouchableOpacity style={styles.copyButton} onPress={handleCopyLink} activeOpacity={0.8}>
+          <TouchableOpacity
+            style={styles.copyButton}
+            onPress={handleCopyLink}
+            activeOpacity={0.8}
+          >
             <Ionicons
               name={copied ? 'checkmark' : 'copy-outline'}
               size={18}
               color={copied ? theme.colors.success : theme.colors.background}
             />
-            <Text style={styles.copyButtonText}>{copied ? 'Copied' : 'Copy'}</Text>
+            <Text style={styles.copyButtonText}>
+              {copied ? (t('refer.copied') || 'Copied') : (t('refer.copy') || 'Copy')}
+            </Text>
           </TouchableOpacity>
         </View>
 
-        {/* Share Button Row */}
-        <TouchableOpacity style={styles.shareButton} onPress={handleNativeShare} activeOpacity={0.8}>
+        {/* Share Button */}
+        <TouchableOpacity
+          style={styles.shareButton}
+          onPress={handleNativeShare}
+          activeOpacity={0.8}
+        >
           <Ionicons name="share-social" size={20} color={theme.colors.background} />
-          <Text style={styles.shareButtonText}>Share Invitation Link</Text>
+          <Text style={styles.shareButtonText}>{t('refer.shareCta') || 'Share Invitation Link'}</Text>
         </TouchableOpacity>
 
-        {/* Social Shortcuts Grid */}
-        <Text style={styles.sectionLabel}>Share via Social Apps</Text>
+        {/* Social App Grid */}
+        <Text style={styles.sectionLabel}>{t('refer.socialTitle') || 'Share via Social Apps'}</Text>
         <View style={styles.socialGrid}>
-          <TouchableOpacity style={styles.socialItem} onPress={() => handleSocialShare('whatsapp')}>
+          <TouchableOpacity
+            style={styles.socialItem}
+            onPress={handleNativeShare}
+            activeOpacity={0.7}
+          >
             <View style={[styles.socialIconBox, { backgroundColor: '#25D366' }]}>
               <Ionicons name="logo-whatsapp" size={24} color="#FFF" />
             </View>
             <Text style={styles.socialLabel}>WhatsApp</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.socialItem} onPress={() => handleSocialShare('instagram')}>
+          <TouchableOpacity
+            style={styles.socialItem}
+            onPress={handleNativeShare}
+            activeOpacity={0.7}
+          >
             <View style={[styles.socialIconBox, { backgroundColor: '#E1306C' }]}>
               <Ionicons name="logo-instagram" size={24} color="#FFF" />
             </View>
             <Text style={styles.socialLabel}>Instagram</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.socialItem} onPress={() => handleSocialShare('telegram')}>
+          <TouchableOpacity
+            style={styles.socialItem}
+            onPress={handleNativeShare}
+            activeOpacity={0.7}
+          >
             <View style={[styles.socialIconBox, { backgroundColor: '#0088cc' }]}>
               <Ionicons name="paper-plane" size={22} color="#FFF" />
             </View>
             <Text style={styles.socialLabel}>Telegram</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={styles.socialItem} onPress={() => handleSocialShare('email')}>
+          <TouchableOpacity
+            style={styles.socialItem}
+            onPress={handleNativeShare}
+            activeOpacity={0.7}
+          >
             <View style={[styles.socialIconBox, { backgroundColor: theme.colors.primary }]}>
               <Ionicons name="mail" size={24} color="#FFF" />
             </View>
@@ -124,18 +150,7 @@ export default function ReferScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Rewards Info Placeholder (Future Ready) */}
-        <View style={styles.futureRewardsBox}>
-          <Ionicons name="trophy-outline" size={22} color={theme.colors.primary} />
-          <View style={styles.rewardsTextContainer}>
-            <Text style={styles.rewardsTitle}>Referral Program Coming Soon</Text>
-            <Text style={styles.rewardsDesc}>
-              In the future, earn badges, unlock advanced crop reports, and get diagnostic guides for every farmer who signs up with your link.
-            </Text>
-          </View>
-        </View>
-
-        <View style={{ height: 40 }} />
+        <View style={{ height: theme.spacing.xl }} />
       </ScrollView>
     </ScreenContainer>
   );
@@ -153,7 +168,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backButtonPlaceholder: {
+    width: 48,
   },
   headerTitle: {
     color: theme.colors.text,
@@ -173,9 +194,9 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.lg,
   },
   iconCircle: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
     backgroundColor: `${theme.colors.primary}12`,
     alignItems: 'center',
     justifyContent: 'center',
@@ -198,7 +219,7 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.size.sm,
     fontWeight: 'bold',
     marginTop: theme.spacing.md,
-    marginBottom: theme.spacing.xs,
+    marginBottom: theme.spacing.sm,
   },
   linkContainer: {
     flexDirection: 'row',
@@ -225,6 +246,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.primary,
     height: '100%',
     paddingHorizontal: theme.spacing.lg,
+    minWidth: 80,
   },
   copyButtonText: {
     color: theme.colors.background,
@@ -240,6 +262,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.md,
     height: 48,
     marginVertical: theme.spacing.md,
+    ...theme.shadows.glow,
   },
   shareButtonText: {
     color: theme.colors.background,
@@ -261,36 +284,11 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 6,
+    marginBottom: theme.spacing.xs,
   },
   socialLabel: {
     color: theme.colors.textSecondary,
     fontSize: 10,
     fontWeight: '600',
-  },
-  futureRewardsBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: theme.spacing.md,
-    backgroundColor: `${theme.colors.primary}08`,
-    borderWidth: 1,
-    borderColor: `${theme.colors.primary}18`,
-    borderRadius: theme.radius.md,
-    padding: theme.spacing.md,
-    marginTop: theme.spacing.lg,
-  },
-  rewardsTextContainer: {
-    flex: 1,
-  },
-  rewardsTitle: {
-    color: theme.colors.text,
-    fontSize: theme.typography.size.xs,
-    fontWeight: 'bold',
-    marginBottom: 2,
-  },
-  rewardsDesc: {
-    color: theme.colors.textSecondary,
-    fontSize: 10,
-    lineHeight: theme.typography.lineHeight.base,
   },
 });

@@ -28,5 +28,5 @@ export const DRAWER_ROUTES = {
   REFER: 'Refer',
   CONTACT_SUPPORT: 'ContactSupport',
   RATE_APP: 'RateApp',
-  NOTIFICATION_SETTINGS: 'NotificationSettings',
+  SETTINGS: 'Settings',
 };

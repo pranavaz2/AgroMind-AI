@@ -72,16 +72,27 @@ export async function registerForPushNotificationsAsync() {
     return { granted: false, token: null };
   }
 
+  const isExpoGo = Constants.executionEnvironment === 'storeClient';
+  if (isExpoGo) {
+    console.log('Push notifications are not supported in Expo Go. Skipping token registration.');
+    return { granted: true, token: null, reason: 'Push notifications are not supported in Expo Go.' };
+  }
+
   if (!Device.isDevice) {
     return { granted: true, token: null, reason: 'Push tokens require a physical device.' };
   }
 
   const projectId = getProjectId();
-  const tokenResult = projectId
-    ? await Notifications.getExpoPushTokenAsync({ projectId })
-    : await Notifications.getExpoPushTokenAsync();
+  try {
+    const tokenResult = projectId
+      ? await Notifications.getExpoPushTokenAsync({ projectId })
+      : await Notifications.getExpoPushTokenAsync();
 
-  return { granted: true, token: tokenResult.data };
+    return { granted: true, token: tokenResult.data };
+  } catch (err) {
+    console.warn('Failed to get Expo push token:', err.message);
+    return { granted: true, token: null, error: err.message };
+  }
 }
 
 export async function syncPushTokenWithBackend(token) {
@@ -107,6 +118,11 @@ export async function unregisterPushToken(token) {
 }
 
 export async function registerBackgroundNotificationTask() {
+  const isExpoGo = Constants.executionEnvironment === 'storeClient';
+  if (isExpoGo) {
+    console.log('Skipping background notification task registration in Expo Go.');
+    return;
+  }
   const isRegistered = await TaskManager.isTaskRegisteredAsync(BACKGROUND_NOTIFICATION_TASK);
   if (!isRegistered) {
     await Notifications.registerTaskAsync(BACKGROUND_NOTIFICATION_TASK);

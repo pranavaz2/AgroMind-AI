@@ -59,7 +59,7 @@ import AboutScreen from '../screens/drawer/AboutScreen';
 import ReferScreen from '../screens/drawer/ReferScreen';
 import ContactSupportScreen from '../screens/drawer/ContactSupportScreen';
 import RateAppScreen from '../screens/drawer/RateAppScreen';
-import NotificationSettingsScreen from '../screens/drawer/NotificationSettingsScreen';
+import SettingsScreen from '../screens/drawer/SettingsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -139,7 +139,7 @@ export default function AppNavigator() {
             <Stack.Screen name="Refer" component={ReferScreen} />
             <Stack.Screen name="ContactSupport" component={ContactSupportScreen} />
             <Stack.Screen name="RateApp" component={RateAppScreen} />
-            <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
+            <Stack.Screen name="Settings" component={SettingsScreen} />
           </>
         ) : (
           // ── UNAUTHENTICATED STATE ─────────────────────────────────

@@ -4,9 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function TermsConditionsScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
 
   return (
     <ScreenContainer padded={false}>
@@ -15,72 +17,72 @@ export default function TermsConditionsScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Terms & Conditions</Text>
-        <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>{t('terms.title')}</Text>
+        <View style={{ width: theme.spacing.xl }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.lastUpdated}>Last Updated: June 26, 2026</Text>
+        <Text style={styles.lastUpdated}>{t('terms.lastUpdated')}</Text>
 
         <Text style={styles.introduction}>
-          Welcome to AgroMind AI. Please read these Terms & Conditions carefully before using our mobile application and related API services. By registering or using the app, you agree to comply with and be bound by these terms.
+          {t('terms.intro')}
         </Text>
 
         {/* Section 1 */}
-        <Text style={styles.sectionHeading}>1. Acceptable Use</Text>
+        <Text style={styles.sectionHeading}>{t('terms.sec1Title')}</Text>
         <Text style={styles.bodyText}>
-          You agree to use AgroMind AI only for lawful purposes related to agriculture, crop health, farm management, and community interactions. You must not post harmful, fraudulent, obscene, or offensive content in the community forums, nor attempt to disrupt our servers or prediction pipelines.
+          {t('terms.sec1Text')}
         </Text>
 
         {/* Section 2 */}
-        <Text style={styles.sectionHeading}>2. AI Prediction Disclaimer</Text>
+        <Text style={styles.sectionHeading}>{t('terms.sec2Title')}</Text>
         <View style={styles.warningBox}>
           <Ionicons name="warning-outline" size={20} color={theme.colors.warning} />
           <Text style={styles.warningText}>
-            AgroMind AI crop disease detection is powered by automated computer vision models (MobileNetV2). While our models have high validation accuracy (96.8%), AI predictions are automatically generated estimation results only.
+            {t('terms.sec2Warning')}
           </Text>
         </View>
         <Text style={styles.bodyText}>
-          The accuracy of disease detection can be heavily affected by image blur, lighting conditions, leaves blocking the cameras, or atypical disease variants. Predictions should NOT be used as absolute proof of crop condition.
+          {t('terms.sec2Text')}
         </Text>
 
         {/* Section 3 */}
-        <Text style={styles.sectionHeading}>3. Agricultural Advice Disclaimer</Text>
+        <Text style={styles.sectionHeading}>{t('terms.sec3Title')}</Text>
         <Text style={styles.bodyText}>
-          All information, predictions, treatment suggestions, next steps, and insights provided by the application (including advice from the Voice/Text Assistant or Community Forums) are for **informational and educational purposes only**.
+          {t('terms.sec3Text1')}
         </Text>
         <Text style={styles.bodyText}>
-          AgroMind AI does NOT provide professional agronomic or legal consultation. You must independently consult a local qualified agronomist, crop consultant, or agricultural extension officer before purchasing, applying, or utilizing chemical pesticides, fungicides, fertilizers, or modifying farming strategies.
+          {t('terms.sec3Text2')}
         </Text>
 
         {/* Section 4 */}
-        <Text style={styles.sectionHeading}>4. User Responsibilities</Text>
+        <Text style={styles.sectionHeading}>{t('terms.sec4Title')}</Text>
         <Text style={styles.bodyText}>
-          As a user of AgroMind AI, you are fully responsible for:
+          {t('terms.sec4Text')}
         </Text>
         <Text style={styles.bulletPoint}>
-          • Ensuring that you have necessary rights and permissions to capture and upload photos of crops and locations.
+          • {t('terms.sec4Bullet1')}
         </Text>
         <Text style={styles.bulletPoint}>
-          • Safeguarding your login credentials and securing your account.
+          • {t('terms.sec4Bullet2')}
         </Text>
         <Text style={styles.bulletPoint}>
-          • Following safety guidelines, protective gear mandates, and product instructions when implementing any chemical/organic treatment suggestions.
+          • {t('terms.sec4Bullet3')}
         </Text>
 
         {/* Section 5 */}
-        <Text style={styles.sectionHeading}>5. Intellectual Property</Text>
+        <Text style={styles.sectionHeading}>{t('terms.sec5Title')}</Text>
         <Text style={styles.bodyText}>
-          The application software, source code, design elements, logo, custom AI models, and databases are the exclusive property of AgroMind AI. User-generated community posts and content belong to the respective authors, but you grant AgroMind AI a worldwide license to host, display, and analyze such content.
+          {t('terms.sec5Text')}
         </Text>
 
         {/* Section 6 */}
-        <Text style={styles.sectionHeading}>6. Limitation of Liability</Text>
+        <Text style={styles.sectionHeading}>{t('terms.sec6Title')}</Text>
         <Text style={styles.bodyText}>
-          AgroMind AI and its developers shall not be liable for any direct, indirect, incidental, or consequential damages, crop losses, financial losses, or resource failures resulting from your use of, or inability to use, the application or reliance on its automated suggestions.
+          {t('terms.sec6Text')}
         </Text>
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: theme.spacing.xl }} />
       </ScrollView>
     </ScreenContainer>
   );
@@ -98,7 +100,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text,

@@ -6,7 +6,7 @@ import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { DrawerActions } from '../../navigation/DrawerNavigator';
+import { useDrawer } from '../../context/DrawerContext';
 
 function getInitials(name) {
   if (!name) return '??';
@@ -16,32 +16,15 @@ function getInitials(name) {
 }
 
 export default function ProfileScreen({ navigation }) {
+  const { open } = useDrawer();
   const { user, logout } = useAuth();
-  const { currentLanguage, currentLanguageMeta, languages, setLanguage, t } = useLanguage();
-  const [isLanguageModalVisible, setIsLanguageModalVisible] = useState(false);
+  const { t } = useLanguage();
 
   const stats = [
     { label: t('profile.totalScans'), value: '24', icon: 'scan-outline', color: theme.colors.primary },
     { label: t('profile.healthy'), value: '17', icon: 'leaf-outline', color: theme.colors.success },
     { label: t('profile.issues'), value: '7', icon: 'warning-outline', color: theme.colors.warning },
   ];
-
-  const settings = [
-    {
-      label: t('profile.language'),
-      value: currentLanguageMeta.nativeName,
-      icon: 'language-outline',
-      onPress: () => setIsLanguageModalVisible(true),
-    },
-    { label: t('profile.notifications'), value: t('profile.notificationsValue'), icon: 'notifications-outline' },
-    { label: t('profile.helpCenter'), value: t('profile.helpValue'), icon: 'help-circle-outline' },
-    { label: t('profile.privacy'), value: t('profile.privacyValue'), icon: 'shield-outline' },
-  ];
-
-  async function handleLanguagePress(languageCode) {
-    await setLanguage(languageCode);
-    setIsLanguageModalVisible(false);
-  }
 
   return (
     <ScreenContainer padded={false}>
@@ -54,7 +37,7 @@ export default function ProfileScreen({ navigation }) {
           </View>
           <TouchableOpacity
             style={styles.menuButton}
-            onPress={() => DrawerActions.open()}
+            onPress={open}
             activeOpacity={0.8}
           >
             <Ionicons name="menu" size={26} color={theme.colors.text} />
@@ -127,27 +110,6 @@ export default function ProfileScreen({ navigation }) {
           ))}
         </View>
 
-        {/* Settings */}
-        <View style={styles.settingsCard}>
-          <Text style={styles.sectionTitle}>{t('profile.appSettings')}</Text>
-          <View style={styles.settingsList}>
-            {settings.map((item, i) => (
-              <TouchableOpacity key={item.label} activeOpacity={0.7} onPress={item.onPress}>
-                <View style={[styles.settingRow, i < settings.length - 1 && styles.settingRowBorder]}>
-                  <View style={styles.settingIconBox}>
-                    <Ionicons name={item.icon} size={20} color={theme.colors.primary} />
-                  </View>
-                  <View style={styles.settingTextBlock}>
-                    <Text style={styles.settingLabel}>{item.label}</Text>
-                    <Text style={styles.settingValue}>{item.value}</Text>
-                  </View>
-                  <Ionicons name="chevron-forward" size={18} color={theme.colors.textSoft} />
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
         {/* Logout */}
         <TouchableOpacity onPress={logout} activeOpacity={0.85} style={styles.logoutOuter}>
           <View style={styles.logoutInner}>
@@ -159,53 +121,6 @@ export default function ProfileScreen({ navigation }) {
         {/* Version */}
         <Text style={styles.versionText}>{t('profile.version')}</Text>
       </ScrollView>
-
-      <Modal
-        animationType="fade"
-        transparent
-        visible={isLanguageModalVisible}
-        onRequestClose={() => setIsLanguageModalVisible(false)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.languageModal}>
-            <View style={styles.languageModalHeader}>
-              <View style={styles.languageModalTitleBlock}>
-                <Text style={styles.languageModalTitle}>{t('language.title')}</Text>
-                <Text style={styles.languageModalSub}>{t('language.subtitle')}</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.modalCloseButton}
-                activeOpacity={0.8}
-                onPress={() => setIsLanguageModalVisible(false)}
-              >
-                <Ionicons name="close" size={18} color={theme.colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.languageList}>
-              {languages.map((language) => {
-                const isSelected = language.code === currentLanguage;
-                return (
-                  <TouchableOpacity
-                    key={language.code}
-                    style={[styles.languageRow, isSelected && styles.languageRowActive]}
-                    activeOpacity={0.82}
-                    onPress={() => handleLanguagePress(language.code)}
-                  >
-                    <View>
-                      <Text style={styles.languageNativeName}>{language.nativeName}</Text>
-                      <Text style={styles.languageLabel}>{language.label}</Text>
-                    </View>
-                    {isSelected && (
-                      <Ionicons name="checkmark-circle" size={22} color={theme.colors.primary} />
-                    )}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        </View>
-      </Modal>
     </ScreenContainer>
   );
 }

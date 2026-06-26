@@ -4,9 +4,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function PrivacyPolicyScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
+
+  const renderBoldBullet = (key) => {
+    const fullText = t(key);
+    const parts = fullText.split(': ');
+    const label = parts[0];
+    const desc = parts.slice(1).join(': ');
+    return (
+      <Text style={styles.bulletPoint}>
+        • <Text style={styles.boldText}>{label}:</Text> {desc}
+      </Text>
+    );
+  };
 
   return (
     <ScreenContainer padded={false}>
@@ -15,88 +29,66 @@ export default function PrivacyPolicyScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Privacy Policy</Text>
-        <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>{t('privacy.title')}</Text>
+        <View style={{ width: theme.spacing.xl }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.lastUpdated}>Last Updated: June 26, 2026</Text>
+        <Text style={styles.lastUpdated}>{t('privacy.lastUpdated')}</Text>
 
         <Text style={styles.introduction}>
-          At AgroMind AI, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, store, and secure your personal and agricultural data when you use the AgroMind AI mobile application and backend services.
+          {t('privacy.intro')}
         </Text>
 
         {/* Section 1 */}
-        <Text style={styles.sectionHeading}>1. Information We Collect</Text>
+        <Text style={styles.sectionHeading}>{t('privacy.sec1Title')}</Text>
         <Text style={styles.bodyText}>
-          We collect personal and account information to provide and improve our smart farming tools:
+          {t('privacy.sec1Text')}
         </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Account Information:</Text> Full name, email address, password hash, language preference, and location when you register.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Farming Records:</Text> Crop names, farm locations, sizes (in acres or hectares), and crop scan histories.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Usage Data:</Text> Diagnostic logs, AI assistant conversations, community posts, comments, likes, and voice files.
-        </Text>
+        {renderBoldBullet('privacy.sec1Bullet1')}
+        {renderBoldBullet('privacy.sec1Bullet2')}
+        {renderBoldBullet('privacy.sec1Bullet3')}
 
         {/* Section 2 */}
-        <Text style={styles.sectionHeading}>2. Device Permissions</Text>
+        <Text style={styles.sectionHeading}>{t('privacy.sec2Title')}</Text>
         <Text style={styles.bodyText}>
-          To enable smart farming features on your mobile device, we require access to the following permissions:
+          {t('privacy.sec2Text')}
         </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Camera Permission:</Text> Used to capture live photos of affected crop leaves inside the crop scan interface.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Gallery Permission:</Text> Allows you to select previously captured leaf images from your storage roll.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Location Permission (GPS):</Text> Required to fetch accurate regional weather insights, schedule farming reminders, and configure crop logs.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • <Text style={styles.boldText}>Notifications:</Text> Sends real-time disease alerts, extreme weather forecasts, scan processing completions, and scheduling updates.
-        </Text>
+        {renderBoldBullet('privacy.sec2Bullet1')}
+        {renderBoldBullet('privacy.sec2Bullet2')}
+        {renderBoldBullet('privacy.sec2Bullet3')}
+        {renderBoldBullet('privacy.sec2Bullet4')}
 
         {/* Section 3 */}
-        <Text style={styles.sectionHeading}>3. Cloudinary Uploads & AI Processing</Text>
+        <Text style={styles.sectionHeading}>{t('privacy.sec3Title')}</Text>
         <Text style={styles.bodyText}>
-          When you upload or capture a leaf photo for crop scan diagnosis:
+          {t('privacy.sec3Text')}
         </Text>
-        <Text style={styles.bulletPoint}>
-          • The image is securely uploaded to Cloudinary servers.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • The image URL is passed to our in-process TensorFlow prediction models.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • Our systems run transfer learning predictions to identify potato, tomato, or lemon diseases.
-        </Text>
-        <Text style={styles.bulletPoint}>
-          • The resulting disease prediction (confidence, category, summary, prevention tips, and treatment advice) is saved alongside the image URL in the database for history tracking.
-        </Text>
+        <Text style={styles.bulletPoint}>• {t('privacy.sec3Bullet1')}</Text>
+        <Text style={styles.bulletPoint}>• {t('privacy.sec3Bullet2')}</Text>
+        <Text style={styles.bulletPoint}>• {t('privacy.sec3Bullet3')}</Text>
+        <Text style={styles.bulletPoint}>• {t('privacy.sec3Bullet4')}</Text>
 
         {/* Section 4 */}
-        <Text style={styles.sectionHeading}>4. Data Security & Storage</Text>
+        <Text style={styles.sectionHeading}>{t('privacy.sec4Title')}</Text>
         <Text style={styles.bodyText}>
-          Your data is stored securely in our Neon PostgreSQL database. We use industry-standard encryption, SSL transport layers, hashed passwords (via bcrypt), and secure JWT signatures to prevent unauthorized access.
+          {t('privacy.sec4Text')}
         </Text>
 
         {/* Section 5 */}
-        <Text style={styles.sectionHeading}>5. User Rights</Text>
+        <Text style={styles.sectionHeading}>{t('privacy.sec5Title')}</Text>
         <Text style={styles.bodyText}>
-          You have the right to access your personal data, update your profile options, change location preferences, or request full account deletion. Deleting your account will remove all associated farms, scans, community logs, and records from our database.
+          {t('privacy.sec5Text')}
         </Text>
 
         {/* Section 6 */}
-        <Text style={styles.sectionHeading}>6. Contact Information</Text>
+        <Text style={styles.sectionHeading}>{t('privacy.sec6Title')}</Text>
         <Text style={styles.bodyText}>
-          If you have any questions, concerns, or requests regarding this Privacy Policy, please contact our support team at:
+          {t('privacy.sec6Text')}
         </Text>
-        <Text style={styles.emailText}>support@agromind.ai</Text>
+        <Text style={styles.emailText}>{t('contact.emailAddress')}</Text>
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: theme.spacing.xl }} />
       </ScrollView>
     </ScreenContainer>
   );
@@ -114,7 +106,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text,

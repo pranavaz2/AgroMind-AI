@@ -4,9 +4,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function AboutScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
   const [showLicenses, setShowLicenses] = useState(false);
 
   const techStack = [
@@ -40,8 +42,8 @@ export default function AboutScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>About AgroMind</Text>
-        <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>{t('drawer.about')}</Text>
+        <View style={{ width: theme.spacing.xl }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -50,20 +52,20 @@ export default function AboutScreen() {
           <View style={styles.logoContainer}>
             <Ionicons name="leaf" size={48} color={theme.colors.primary} />
           </View>
-          <Text style={styles.appName}>AgroMind AI</Text>
-          <Text style={styles.versionText}>Version 1.0.0 (Build 42)</Text>
+          <Text style={styles.appName}>{t('common.appName')}</Text>
+          <Text style={styles.versionText}>{t('about.version')}</Text>
         </View>
 
         {/* Mission Statement Card */}
         <View style={styles.missionCard}>
-          <Text style={styles.sectionTitle}>Our Mission</Text>
+          <Text style={styles.sectionTitle}>{t('about.missionTitle')}</Text>
           <Text style={styles.missionText}>
-            "Helping farmers with accessible AI-powered crop disease detection."
+            {t('about.missionText')}
           </Text>
         </View>
 
         {/* Technology Stack */}
-        <Text style={styles.listHeading}>Technology Stack</Text>
+        <Text style={styles.listHeading}>{t('about.techTitle')}</Text>
         {techStack.map((tech) => (
           <View key={tech.name} style={styles.techItem}>
             <View style={styles.techIconBox}>
@@ -77,11 +79,11 @@ export default function AboutScreen() {
         ))}
 
         {/* Developer Info */}
-        <Text style={styles.listHeading}>Developers & Links</Text>
+        <Text style={styles.listHeading}>{t('about.devTitle')}</Text>
         <View style={styles.developerCard}>
           <Text style={styles.devTitle}>AgroMind Development Team</Text>
           <Text style={styles.devDesc}>
-            Built with modern technology stacks to deliver instantaneous deep learning diagnoses for crop health.
+            {t('about.devDesc')}
           </Text>
           <View style={styles.linksRow}>
             <TouchableOpacity style={styles.linkButton}>
@@ -102,7 +104,7 @@ export default function AboutScreen() {
           onPress={handleToggleLicenses}
           activeOpacity={0.8}
         >
-          <Text style={styles.licenseHeaderTitle}>Open Source Licenses</Text>
+          <Text style={styles.licenseHeaderTitle}>{t('about.licenseTitle')}</Text>
           <Ionicons
             name={showLicenses ? 'chevron-up' : 'chevron-down'}
             size={20}
@@ -121,7 +123,7 @@ export default function AboutScreen() {
           </View>
         )}
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: theme.spacing.xl }} />
       </ScrollView>
     </ScreenContainer>
   );
@@ -139,7 +141,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text,
@@ -170,7 +175,7 @@ const styles = StyleSheet.create({
   versionText: {
     color: theme.colors.textMuted,
     fontSize: theme.typography.size.xs,
-    marginTop: 4,
+    marginTop: theme.spacing.xs,
   },
   missionCard: {
     padding: theme.spacing.lg,
@@ -232,7 +237,7 @@ const styles = StyleSheet.create({
   techRole: {
     color: theme.colors.textMuted,
     fontSize: theme.typography.size.xs,
-    marginTop: 2,
+    marginTop: theme.spacing.xxs,
   },
   developerCard: {
     padding: theme.spacing.lg,
@@ -259,8 +264,8 @@ const styles = StyleSheet.create({
     gap: theme.spacing.md,
   },
   linkButton: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderRadius: theme.radius.round,
     backgroundColor: theme.colors.background,
     borderWidth: 1,
@@ -276,6 +281,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: theme.colors.borderSubtle,
     marginTop: theme.spacing.md,
+    minHeight: 48,
   },
   licenseHeaderTitle: {
     color: theme.colors.text,
@@ -293,7 +299,7 @@ const styles = StyleSheet.create({
   licenseItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 4,
+    paddingVertical: theme.spacing.xs,
   },
   licenseName: {
     color: theme.colors.text,

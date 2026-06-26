@@ -23,7 +23,7 @@ import { getUserFarms } from '../../services/farmService';
 import { getCurrentWeather } from '../../services/weatherService';
 import { getStoredLocation, saveCurrentLocation, saveManualLocation } from '../../services/locationService';
 import { scheduleWeatherAlerts, triggerBackendWeatherAlerts } from '../../services/notificationService';
-import { DrawerActions } from '../../navigation/DrawerNavigator';
+import { useDrawer } from '../../context/DrawerContext';
 
 function getGreetingKey() {
   const hour = new Date().getHours();
@@ -58,6 +58,7 @@ function getWeatherAccent(weather) {
 }
 
 export default function HomeScreen({ navigation }) {
+  const { open } = useDrawer();
   const { user } = useAuth();
   const { t } = useLanguage();
   const firstName = user?.fullName?.split(' ')[0] || t('common.farmer');
@@ -199,7 +200,7 @@ export default function HomeScreen({ navigation }) {
           </View>
           <TouchableOpacity
             style={styles.avatarBox}
-            onPress={() => DrawerActions.open()}
+            onPress={open}
             activeOpacity={0.8}
           >
             <LinearGradient

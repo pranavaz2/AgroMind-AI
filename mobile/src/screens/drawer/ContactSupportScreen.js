@@ -5,9 +5,11 @@ import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
 import { DRAWER_ROUTES } from '../../constants/routes';
+import { useLanguage } from '../../context/LanguageContext';
 
 export default function ContactSupportScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
 
   const handleEmailSupport = () => {
     Linking.openURL('mailto:support@agromind.ai?subject=AgroMind%20AI%20Customer%20Support');
@@ -18,9 +20,7 @@ export default function ContactSupportScreen() {
   };
 
   const handleAction = (type) => {
-    if (type === 'BUG') {
-      navigation.navigate(DRAWER_ROUTES.FEEDBACK);
-    } else if (type === 'FEATURE') {
+    if (type === 'BUG' || type === 'FEATURE') {
       navigation.navigate(DRAWER_ROUTES.FEEDBACK);
     }
   };
@@ -32,13 +32,13 @@ export default function ContactSupportScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Contact Support</Text>
-        <View style={{ width: 40 }} />
+        <Text style={styles.headerTitle}>{t('contact.title')}</Text>
+        <View style={{ width: theme.spacing.xl }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.introText}>
-          How can we help you today? Choose one of our support channels below.
+          {t('contact.intro')}
         </Text>
 
         {/* Option 1: Email */}
@@ -47,31 +47,31 @@ export default function ContactSupportScreen() {
             <Ionicons name="mail" size={22} color={theme.colors.primary} />
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.cardTitle}>Email Support</Text>
+            <Text style={styles.cardTitle}>{t('contact.emailTitle')}</Text>
             <Text style={styles.cardDesc}>
-              Email our support team directly. We resolve most crop queries within 24 hours.
+              {t('contact.emailDesc')}
             </Text>
-            <Text style={styles.actionLink}>support@agromind.ai</Text>
+            <Text style={styles.actionLink}>{t('contact.emailAddress')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
         </TouchableOpacity>
 
         {/* Option 2: GitHub Issues */}
         <TouchableOpacity style={styles.supportCard} onPress={handleGitHubIssues} activeOpacity={0.8}>
-          <View style={[styles.iconBox, { backgroundColor: '#24292e15' }]}>
+          <View style={[styles.iconBox, { backgroundColor: `${theme.colors.text}12` }]}>
             <Ionicons name="logo-github" size={22} color={theme.colors.text} />
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.cardTitle}>GitHub Issues</Text>
+            <Text style={styles.cardTitle}>{t('contact.githubTitle')}</Text>
             <Text style={styles.cardDesc}>
-              Open a public issue on our repository to report coding bugs or deployment questions.
+              {t('contact.githubDesc')}
             </Text>
-            <Text style={styles.actionLink}>Create new issue</Text>
+            <Text style={styles.actionLink}>{t('contact.githubLink')}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
         </TouchableOpacity>
 
-        <Text style={styles.sectionLabel}>Quick Tools</Text>
+        <Text style={styles.sectionLabel}>{t('contact.quickTools')}</Text>
 
         {/* Tool 1: Report Bug */}
         <TouchableOpacity style={styles.supportCard} onPress={() => handleAction('BUG')} activeOpacity={0.8}>
@@ -79,9 +79,9 @@ export default function ContactSupportScreen() {
             <Ionicons name="bug-outline" size={22} color={theme.colors.danger} />
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.cardTitle}>Report a Bug</Text>
+            <Text style={styles.cardTitle}>{t('contact.bugTitle')}</Text>
             <Text style={styles.cardDesc}>
-              Encountered a crash, path error, or camera freeze? Submit details directly via our feedback page.
+              {t('contact.bugDesc')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
@@ -93,15 +93,15 @@ export default function ContactSupportScreen() {
             <Ionicons name="bulb-outline" size={22} color={theme.colors.info} />
           </View>
           <View style={styles.textBlock}>
-            <Text style={styles.cardTitle}>Request a Feature</Text>
+            <Text style={styles.cardTitle}>{t('contact.featureTitle')}</Text>
             <Text style={styles.cardDesc}>
-              Want to see new crops, Malayalam support expansion, or dark mode widgets? Let us know!
+              {t('contact.featureDesc')}
             </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
         </TouchableOpacity>
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: theme.spacing.xl }} />
       </ScrollView>
     </ScreenContainer>
   );
@@ -119,7 +119,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    minWidth: 48,
+    minHeight: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   headerTitle: {
     color: theme.colors.text,
@@ -145,6 +148,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.borderSubtle,
     marginBottom: theme.spacing.sm,
+    minHeight: 48,
   },
   iconBox: {
     width: 42,
@@ -165,13 +169,13 @@ const styles = StyleSheet.create({
     color: theme.colors.textMuted,
     fontSize: theme.typography.size.xs,
     lineHeight: theme.typography.lineHeight.base,
-    marginTop: 2,
+    marginTop: theme.spacing.xxs,
   },
   actionLink: {
     color: theme.colors.primary,
     fontSize: theme.typography.size.xs,
     fontWeight: 'bold',
-    marginTop: 4,
+    marginTop: theme.spacing.xxs,
   },
   sectionLabel: {
     color: theme.colors.text,

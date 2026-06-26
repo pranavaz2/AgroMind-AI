@@ -64,8 +64,15 @@ export function NotificationProvider({ children }) {
         setExpoPushToken(result.token || null);
 
         if (result.token) {
-          await syncPushTokenWithBackend(result.token);
-          await scheduleDailyFarmingReminder();
+          await syncPushTokenWithBackend(result.token).catch((err) => {
+            console.warn('Syncing token with backend failed:', err.message);
+          });
+        }
+
+        if (result.granted) {
+          await scheduleDailyFarmingReminder().catch((err) => {
+            console.warn('Scheduling daily reminder failed:', err.message);
+          });
         }
       } catch (error) {
         console.warn('Notification setup failed:', error.message);

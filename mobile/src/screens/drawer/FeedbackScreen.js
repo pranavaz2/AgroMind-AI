@@ -14,16 +14,18 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
+import { useLanguage } from '../../context/LanguageContext';
 import { submitFeedback } from '../../services/feedbackService';
 
 export default function FeedbackScreen() {
   const navigation = useNavigation();
+  const { t } = useLanguage();
   const [rating, setRating] = useState(0);
   const [category, setCategory] = useState('General Feedback');
   const [subject, setSubject] = useState('');
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState({ text: '', type: '' }); // success or error
+  const [statusMessage, setStatusMessage] = useState({ text: '', type: '' });
 
   const categories = [
     'General Feedback',
@@ -35,15 +37,15 @@ export default function FeedbackScreen() {
 
   const handleSubmit = async () => {
     if (rating === 0) {
-      setStatusMessage({ text: 'Please select a star rating.', type: 'error' });
+      setStatusMessage({ text: t('feedback.errorStar') || 'Please select a star rating.', type: 'error' });
       return;
     }
     if (!subject.trim()) {
-      setStatusMessage({ text: 'Please enter a subject.', type: 'error' });
+      setStatusMessage({ text: t('feedback.errorSubject') || 'Please enter a subject.', type: 'error' });
       return;
     }
     if (!description.trim()) {
-      setStatusMessage({ text: 'Please enter a description.', type: 'error' });
+      setStatusMessage({ text: t('feedback.errorDesc') || 'Please enter a description.', type: 'error' });
       return;
     }
 
@@ -58,16 +60,15 @@ export default function FeedbackScreen() {
         description: description.trim(),
       });
       setStatusMessage({
-        text: 'Thank you! Your feedback has been submitted successfully.',
+        text: t('feedback.success') || 'Thank you! Your feedback has been submitted successfully.',
         type: 'success',
       });
-      // Clear inputs
       setRating(0);
       setSubject('');
       setDescription('');
     } catch (error) {
       setStatusMessage({
-        text: error.message || 'Failed to submit feedback. Please try again.',
+        text: error.message || t('feedback.errorSubmit') || 'Failed to submit feedback. Please try again.',
         type: 'error',
       });
     } finally {
@@ -81,42 +82,40 @@ export default function FeedbackScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        {/* Custom Header Row */}
+        {/* Custom Header Row with accessible touch target */}
         <View style={styles.headerRow}>
-          <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.7}
+          >
             <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Send Feedback</Text>
-          <View style={{ width: 40 }} />
+          <Text style={styles.headerTitle}>{t('feedback.title') || 'Send Feedback'}</Text>
+          <View style={styles.backButtonPlaceholder} />
         </View>
 
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.introText}>
-            Your feedback helps us make AgroMind AI better. Let us know what you think or report any issues!
+            {t('feedback.intro') || 'Your feedback helps us make AgroMind AI better.'}
           </Text>
 
           {statusMessage.text ? (
             <View
               style={[
                 styles.statusBox,
-                statusMessage.type === 'error' ? styles.errorBox : styles.successBox,
+                statusMessage.type === 'error' ? styles.statusBoxError : styles.statusBoxSuccess,
               ]}
             >
               <Ionicons
-                name={
-                  statusMessage.type === 'error'
-                    ? 'alert-circle-outline'
-                    : 'checkmark-circle-outline'
-                }
-                size={20}
-                color={
-                  statusMessage.type === 'error' ? theme.colors.danger : theme.colors.success
-                }
+                name={statusMessage.type === 'error' ? 'alert-circle-outline' : 'checkmark-circle-outline'}
+                size={22}
+                color={statusMessage.type === 'error' ? theme.colors.danger : theme.colors.success}
               />
               <Text
                 style={[
                   styles.statusText,
-                  statusMessage.type === 'error' ? styles.errorText : styles.successText,
+                  statusMessage.type === 'error' ? styles.statusTextError : styles.statusTextSuccess,
                 ]}
               >
                 {statusMessage.text}
@@ -124,72 +123,69 @@ export default function FeedbackScreen() {
             </View>
           ) : null}
 
-          {/* Section: Star Rating */}
-          <Text style={styles.label}>Rate your experience</Text>
+          {/* Star Rating Section */}
+          <Text style={styles.label}>{t('feedback.rating') || 'Select Rating'}</Text>
           <View style={styles.starRow}>
             {[1, 2, 3, 4, 5].map((star) => (
-              <TouchableOpacity key={star} onPress={() => setRating(star)} activeOpacity={0.7}>
+              <TouchableOpacity
+                key={star}
+                onPress={() => setRating(star)}
+                activeOpacity={0.7}
+                style={styles.starTouchTarget}
+              >
                 <Ionicons
                   name={star <= rating ? 'star' : 'star-outline'}
-                  size={36}
-                  color={star <= rating ? theme.colors.warning : theme.colors.textMuted}
-                  style={styles.starIcon}
+                  size={32}
+                  color={star <= rating ? '#F59E0B' : theme.colors.textMuted}
                 />
               </TouchableOpacity>
             ))}
           </View>
 
-          {/* Section: Category */}
-          <Text style={styles.label}>Category</Text>
+          {/* Category Dropdown */}
+          <Text style={styles.label}>{t('feedback.category') || 'Select Category'}</Text>
           <View style={styles.categoryContainer}>
-            {categories.map((cat) => (
-              <TouchableOpacity
-                key={cat}
-                style={[styles.categoryPill, category === cat && styles.categoryPillActive]}
-                onPress={() => setCategory(cat)}
-              >
-                <Text
-                  style={[
-                    styles.categoryText,
-                    category === cat && styles.categoryTextActive,
-                  ]}
+            {categories.map((cat) => {
+              const isSelected = category === cat;
+              return (
+                <TouchableOpacity
+                  key={cat}
+                  style={[styles.categoryPill, isSelected && styles.categoryPillActive]}
+                  onPress={() => setCategory(cat)}
+                  activeOpacity={0.8}
                 >
-                  {cat}
-                </Text>
-              </TouchableOpacity>
-            ))}
+                  <Text
+                    style={[styles.categoryText, isSelected && styles.categoryTextActive]}
+                  >
+                    {cat}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
-          {/* Section: Subject */}
-          <Text style={styles.label}>Subject</Text>
+          {/* Subject Line */}
+          <Text style={styles.label}>{t('feedback.subject') || 'Subject'}</Text>
           <TextInput
             style={styles.input}
             value={subject}
             onChangeText={setSubject}
-            placeholder="e.g., App crashes during scan"
+            placeholder={t('feedback.subjectPlaceholder') || 'Enter a brief title'}
             placeholderTextColor={theme.colors.textSoft}
-            autoCapitalize="sentences"
           />
 
-          {/* Section: Description */}
-          <Text style={styles.label}>Description</Text>
+          {/* Description Box */}
+          <Text style={styles.label}>{t('feedback.description') || 'Description'}</Text>
           <TextInput
-            style={[styles.input, styles.multilineInput]}
+            style={[styles.input, styles.textArea]}
             value={description}
             onChangeText={setDescription}
-            placeholder="Provide as much detail as possible..."
+            placeholder={t('feedback.descriptionPlaceholder') || 'Provide as much detail as possible...'}
             placeholderTextColor={theme.colors.textSoft}
             multiline
             numberOfLines={6}
             textAlignVertical="top"
           />
-
-          {/* Screenshot Input Placeholder (Future Ready) */}
-          <Text style={styles.label}>Attach Screenshot (Optional)</Text>
-          <TouchableOpacity style={styles.screenshotBox} activeOpacity={0.8}>
-            <Ionicons name="camera-outline" size={24} color={theme.colors.textSecondary} />
-            <Text style={styles.screenshotText}>Add screenshot (Future ready)</Text>
-          </TouchableOpacity>
 
           {/* Submit Button */}
           <TouchableOpacity
@@ -201,14 +197,11 @@ export default function FeedbackScreen() {
             {isSubmitting ? (
               <ActivityIndicator color={theme.colors.background} />
             ) : (
-              <>
-                <Ionicons name="paper-plane-outline" size={20} color={theme.colors.background} />
-                <Text style={styles.submitButtonText}>Submit Feedback</Text>
-              </>
+              <Text style={styles.submitButtonText}>{t('feedback.submit') || 'Submit Feedback'}</Text>
             )}
           </TouchableOpacity>
 
-          <View style={{ height: 40 }} />
+          <View style={{ height: theme.spacing.xl }} />
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenContainer>
@@ -227,7 +220,13 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background,
   },
   backButton: {
-    padding: theme.spacing.xs,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backButtonPlaceholder: {
+    width: 48,
   },
   headerTitle: {
     color: theme.colors.text,
@@ -241,54 +240,60 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
     fontSize: theme.typography.size.sm,
     lineHeight: theme.typography.lineHeight.base,
-    marginBottom: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
   },
   statusBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.sm,
-    padding: theme.spacing.md,
     borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
+    marginBottom: theme.spacing.lg,
     borderWidth: 1,
-    marginBottom: theme.spacing.md,
   },
-  errorBox: {
-    backgroundColor: `${theme.colors.danger}15`,
+  statusBoxError: {
+    backgroundColor: `${theme.colors.danger}10`,
     borderColor: `${theme.colors.danger}30`,
   },
-  successBox: {
-    backgroundColor: `${theme.colors.success}15`,
+  statusBoxSuccess: {
+    backgroundColor: `${theme.colors.success}10`,
     borderColor: `${theme.colors.success}30`,
   },
   statusText: {
     flex: 1,
-    fontSize: theme.typography.size.sm,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.semibold,
   },
-  errorText: {
+  statusTextError: {
     color: theme.colors.danger,
   },
-  successText: {
+  statusTextSuccess: {
     color: theme.colors.success,
   },
   label: {
     color: theme.colors.text,
-    fontSize: theme.typography.size.sm,
+    fontSize: theme.typography.size.xs,
     fontWeight: theme.typography.weight.bold,
-    marginTop: theme.spacing.md,
+    textTransform: 'uppercase',
+    letterSpacing: 1,
     marginBottom: theme.spacing.xs,
+    marginTop: theme.spacing.md,
   },
   starRow: {
     flexDirection: 'row',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.xs,
     marginBottom: theme.spacing.sm,
   },
-  starIcon: {
-    marginRight: 4,
+  starTouchTarget: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   categoryContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: theme.spacing.sm,
+    gap: theme.spacing.xs,
     marginBottom: theme.spacing.sm,
   },
   categoryPill: {
@@ -298,18 +303,21 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderSubtle,
+    minHeight: 36,
+    justifyContent: 'center',
   },
   categoryPillActive: {
-    backgroundColor: theme.colors.primaryGlow,
+    backgroundColor: `${theme.colors.primary}12`,
     borderColor: theme.colors.primary,
   },
   categoryText: {
     color: theme.colors.textSecondary,
     fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.medium,
   },
   categoryTextActive: {
     color: theme.colors.primary,
-    fontWeight: 'bold',
+    fontWeight: theme.typography.weight.bold,
   },
   input: {
     backgroundColor: theme.colors.surface,
@@ -317,47 +325,30 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.borderSubtle,
     borderRadius: theme.radius.md,
     paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
     color: theme.colors.text,
     fontSize: theme.typography.size.sm,
+    height: 48,
     marginBottom: theme.spacing.sm,
   },
-  multilineInput: {
+  textArea: {
     height: 120,
-  },
-  screenshotBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.sm,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.md,
-    height: 80,
-    marginBottom: theme.spacing.lg,
-  },
-  screenshotText: {
-    color: theme.colors.textSecondary,
-    fontSize: theme.typography.size.xs,
+    paddingVertical: theme.spacing.sm,
   },
   submitButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.sm,
     backgroundColor: theme.colors.primary,
     borderRadius: theme.radius.md,
-    height: 48,
-    marginTop: theme.spacing.md,
+    height: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: theme.spacing.lg,
+    ...theme.shadows.glow,
   },
   submitButtonDisabled: {
-    backgroundColor: theme.colors.border,
+    opacity: 0.6,
   },
   submitButtonText: {
     color: theme.colors.background,
-    fontWeight: 'bold',
+    fontWeight: theme.typography.weight.bold,
     fontSize: theme.typography.size.sm,
   },
 });
