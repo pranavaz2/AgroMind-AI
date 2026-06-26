@@ -61,6 +61,7 @@ import ContactSupportScreen from '../screens/drawer/ContactSupportScreen';
 import RateAppScreen from '../screens/drawer/RateAppScreen';
 import SettingsScreen from '../screens/drawer/SettingsScreen';
 import CommunityScreen from '../screens/main/CommunityScreen';
+import HistoryScreen from '../screens/main/HistoryScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -142,6 +143,7 @@ export default function AppNavigator() {
             <Stack.Screen name="RateApp" component={RateAppScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
             <Stack.Screen name="Community" component={CommunityScreen} />
+            <Stack.Screen name="History" component={HistoryScreen} />
           </>
         ) : (
           // ── UNAUTHENTICATED STATE ─────────────────────────────────

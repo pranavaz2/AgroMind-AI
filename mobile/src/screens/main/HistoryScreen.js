@@ -27,6 +27,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
+import { useLanguage } from '../../context/LanguageContext';
 import { ROOT_ROUTES } from '../../constants/routes';
 import { theme } from '../../constants/theme';
 import { getUserScans } from '../../services/scanService';
@@ -40,6 +41,7 @@ const severityColors = {
 };
 
 export default function HistoryScreen({ navigation }) {
+  const { t } = useLanguage();
   const [scans, setScans] = useState([]);
   const [filteredScans, setFilteredScans] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
@@ -183,6 +185,19 @@ export default function HistoryScreen({ navigation }) {
   // ── Main render ────────────────────────────────────────────────────
   return (
     <ScreenContainer padded={false}>
+      {navigation.canGoBack() && (
+        <View style={styles.headerRow}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => navigation.goBack()}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>{t('tabs.history') || 'Scan History'}</Text>
+          <View style={styles.backButtonPlaceholder} />
+        </View>
+      )}
       <View style={styles.container}>
         {/* Header */}
         <View style={styles.header}>
@@ -462,5 +477,29 @@ const styles = StyleSheet.create({
     flex: 1,
     color: theme.colors.danger,
     fontSize: theme.typography.size.md,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.borderSubtle,
+    backgroundColor: theme.colors.background,
+  },
+  backButton: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backButtonPlaceholder: {
+    width: 48,
+  },
+  headerTitle: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.md,
+    fontWeight: theme.typography.weight.bold,
   },
 });
