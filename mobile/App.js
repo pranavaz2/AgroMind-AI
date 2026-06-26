@@ -21,12 +21,20 @@
  */
 
 import { useCallback, useEffect } from 'react';
-import { View } from 'react-native';
+import { LogBox, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoSplashScreen from 'expo-splash-screen';
 import AppProviders from './src/context/AppProviders';
 import AppNavigator from './src/navigation/AppNavigator';
 import { initializeModel } from './src/services/inferenceService';
+
+// Suppress non-fatal Expo Go notifications, Require cycles, and layouts warnings.
+LogBox.ignoreLogs([
+  'expo-notifications: Android Push notifications',
+  '`expo-notifications` functionality is not fully supported in Expo Go',
+  'setLayoutAnimationEnabledExperimental is currently a no-op in the New Architecture',
+  'Require cycle:',
+]);
 
 // Keep the native splash visible until we call hideAsync().
 ExpoSplashScreen.preventAutoHideAsync();

@@ -58,9 +58,7 @@ export default function CustomDrawerContent({ onClose }) {
   const goTab = (tabName) => {
     onClose?.();
     setTimeout(() => {
-      navigation.navigate(ROOT_ROUTES.MAIN, {
-        screen: tabName,
-      });
+      navigation.navigate(tabName);
     }, 50);
   };
 
