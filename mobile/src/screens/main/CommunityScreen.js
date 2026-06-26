@@ -156,7 +156,7 @@ export default function CommunityScreen() {
     setIsSubmitting(true);
     try {
       const data = await createCommunityPost(composer);
-      setPosts((current) => [data.post, ...current]);
+      setPosts((current) => [data, ...current]);
       setComposer({
         type: 'POST',
         title: '',
@@ -209,7 +209,7 @@ export default function CommunityScreen() {
           ? {
               ...post,
               commentCount: post.commentCount + 1,
-              recentComments: [data.comment, ...(post.recentComments || [])].slice(0, 2),
+              recentComments: [data, ...(post.recentComments || [])].slice(0, 2),
             }
           : post
       )));
@@ -220,7 +220,7 @@ export default function CommunityScreen() {
 
   async function handleResolve(post) {
     const data = await markQuestionResolved(post.id, !post.isResolved);
-    setPosts((current) => current.map((item) => (item.id === post.id ? data.post : item)));
+    setPosts((current) => current.map((item) => (item.id === post.id ? data : item)));
   }
 
   async function handleExpandComments(postId) {
