@@ -60,7 +60,6 @@ export default function HomeScreen({ navigation }) {
   const { user } = useAuth();
   const { t } = useLanguage();
   const firstName = user?.fullName?.split(' ')[0] || t('common.farmer');
-  const [recentScans, setRecentScans] = useState([]);
   const [stats, setStats] = useState({ scans: 0, farms: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -158,7 +157,6 @@ export default function HomeScreen({ navigation }) {
       ]);
       const scans = scanData.status === 'fulfilled' ? (scanData.value?.scans || []) : [];
       const farms = farmData.status === 'fulfilled' ? (farmData.value?.farms || []) : [];
-      setRecentScans(scans.slice(0, 3));
       setStats({ scans: scans.length, farms: farms.length });
     } catch { /* silently fail */ }
     setIsLoading(false);
@@ -467,39 +465,6 @@ export default function HomeScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Recent scans */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t('home.recentScans')}</Text>
-          <TouchableOpacity>
-            <Text style={styles.sectionAction}>{t('home.viewAll')}</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.scanList}>
-          {recentScans.map((scan) => (
-            <View key={scan.id} style={styles.scanCard}>
-              <View style={[
-                styles.scanStatusDot,
-                { backgroundColor: scan.status === 'healthy' ? theme.colors.success : theme.colors.warning },
-              ]} />
-              <View style={styles.scanIconBox}>
-                <Ionicons
-                  name={scan.icon}
-                  size={20}
-                  color={scan.status === 'healthy' ? theme.colors.success : theme.colors.warning}
-                />
-              </View>
-              <View style={styles.scanTextBlock}>
-                <Text style={styles.scanCrop}>{scan.crop}</Text>
-                <Text style={styles.scanResult}>{scan.result}</Text>
-              </View>
-              <View style={styles.scanMeta}>
-                <Text style={styles.scanTime}>{scan.time}</Text>
-                <Ionicons name="chevron-forward" size={16} color={theme.colors.textSoft} />
-              </View>
-            </View>
-          ))}
-        </View>
       </ScrollView>
     </ScreenContainer>
   );
@@ -1023,71 +988,6 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.size.sm,
   },
 
-  // ── Recent scans ──
-  sectionHeader: {
-    marginTop: theme.spacing.xl,
-    marginBottom: theme.spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  sectionTitle: {
-    color: theme.colors.text,
-    fontSize: theme.typography.size.lg,
-    fontWeight: theme.typography.weight.black,
-  },
-  sectionAction: {
-    color: theme.colors.primary,
-    fontSize: theme.typography.size.sm,
-    fontWeight: theme.typography.weight.bold,
-  },
-  scanList: {
-    gap: theme.spacing.sm,
-  },
-  scanCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: theme.spacing.md,
-    borderRadius: theme.radius.lg,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderSubtle,
-  },
-  scanStatusDot: {
-    width: 4,
-    height: 32,
-    borderRadius: 2,
-    marginRight: theme.spacing.sm,
-  },
-  scanIconBox: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: theme.colors.surfaceSoft,
-  },
-  scanTextBlock: {
-    flex: 1,
-    marginLeft: theme.spacing.md,
-  },
-  scanCrop: {
-    color: theme.colors.text,
-    fontSize: theme.typography.size.md,
-    fontWeight: theme.typography.weight.heavy,
-  },
-  scanResult: {
-    marginTop: 2,
-    color: theme.colors.textMuted,
-    fontSize: theme.typography.size.sm,
-  },
-  scanMeta: {
-    alignItems: 'flex-end',
-    gap: 2,
-  },
-  scanTime: {
-    color: theme.colors.textSoft,
-    fontSize: theme.typography.size.xs,
-  },
+
 });
 

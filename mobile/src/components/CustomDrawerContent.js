@@ -105,13 +105,7 @@ export default function CustomDrawerContent({ onClose }) {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Main Navigation */}
-        <SectionHeader label={t('drawer.mainMenu') || 'Main Navigation'} />
-        <MenuItem icon="home-outline" iconColor={theme.colors.primary} label={t('tabs.home') || 'Home'} onPress={() => goTab(MAIN_ROUTES.HOME)} />
-        <MenuItem icon="scan-outline" iconColor={theme.colors.success} label={t('tabs.scan') || 'Scan Crop'} onPress={() => goTab(MAIN_ROUTES.SCAN)} />
-        <MenuItem icon="time-outline" iconColor={theme.colors.info} label={t('tabs.history') || 'Scan History'} onPress={() => goTab(MAIN_ROUTES.HISTORY)} />
-        <MenuItem icon="person-outline" iconColor={theme.colors.textSecondary} label={t('tabs.profile') || 'Profile'} onPress={() => goTab(MAIN_ROUTES.PROFILE)} />
-        <MenuItem icon="people-outline" iconColor={theme.colors.primary} label={t('tabs.community') || 'Community Forums'} onPress={() => go(MAIN_ROUTES.COMMUNITY)} />
+
 
         {/* Settings */}
         <SectionHeader label={t('drawer.settings') || 'Settings'} />
