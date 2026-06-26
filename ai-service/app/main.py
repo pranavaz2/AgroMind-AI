@@ -5,14 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import get_settings
 from app.core.dependencies import get_leaf_model
-from app.db.session import init_db
 from app.routes import health_routes, prediction_routes
 from app.routers import auth, community, farms, notifications, scans, upload, voice, weather
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    init_db()          # CREATE TABLE IF NOT EXISTS for all models
     get_leaf_model()
     yield
 
