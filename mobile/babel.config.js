@@ -5,6 +5,7 @@ module.exports = function (api) {
     overrides: [
       {
         test: /\.tsx?$/,
+        exclude: /node_modules/,
         plugins: [
           ['@babel/plugin-transform-typescript', { allowDeclareFields: true, isTSX: true }],
           '@babel/plugin-transform-arrow-functions',
@@ -17,6 +18,7 @@ module.exports = function (api) {
       },
       {
         test: /\.jsx?$/,
+        exclude: /node_modules/,
         plugins: [
           '@babel/plugin-transform-arrow-functions',
           '@babel/plugin-transform-async-to-generator',
