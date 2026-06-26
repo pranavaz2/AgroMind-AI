@@ -7,6 +7,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+_base_dir = Path(__file__).resolve().parent.parent.parent
+if not os.getenv("DATABASE_URL") and (_base_dir / ".env").exists():
+    load_dotenv(_base_dir / ".env")
 
 
 def get_bool_env(name: str, default: bool) -> bool:
@@ -26,6 +29,17 @@ def get_int_env(name: str, default: int) -> int:
         return default
 
 
+def _resolve_path(env_name: str, default_rel_path: str) -> Path:
+    val = os.getenv(env_name, default_rel_path)
+    if not val:
+        val = default_rel_path
+    p = Path(val)
+    if p.is_absolute():
+        return p
+    base_dir = Path(__file__).resolve().parent.parent.parent
+    return base_dir / p
+
+
 @dataclass(frozen=True)
 class Settings:
     """Runtime settings loaded from environment variables."""
@@ -40,9 +54,9 @@ class Settings:
         "http://localhost:3000,http://localhost:8081,http://localhost:19006",
     )
 
-    ai_model_path: Path = Path(os.getenv("AI_MODEL_PATH", "models/leaf_disease_model.keras"))
-    ai_class_names_path: Path = Path(os.getenv("AI_CLASS_NAMES_PATH", "models/class_names.json"))
-    ai_model_metadata_path: Path = Path(os.getenv("AI_MODEL_METADATA_PATH", "models/model_metadata.json"))
+    ai_model_path: Path = _resolve_path("AI_MODEL_PATH", "models/leaf_disease_model.keras")
+    ai_class_names_path: Path = _resolve_path("AI_CLASS_NAMES_PATH", "models/class_names.json")
+    ai_model_metadata_path: Path = _resolve_path("AI_MODEL_METADATA_PATH", "models/model_metadata.json")
     ai_class_names: str = os.getenv(
         "AI_CLASS_NAMES",
         "Healthy,Early Blight,Late Blight,Leaf Spot,Rust",
@@ -70,6 +84,11 @@ class Settings:
 
     # OpenWeatherMap
     openweather_api_key: str = os.getenv("OPENWEATHER_API_KEY", "")
+
+    def __post_init__(self):
+        print(f"[SETTINGS] Resolved AI_MODEL_PATH: {self.ai_model_path} (exists: {self.ai_model_path.exists()})", flush=True)
+        print(f"[SETTINGS] Resolved AI_CLASS_NAMES_PATH: {self.ai_class_names_path} (exists: {self.ai_class_names_path.exists()})", flush=True)
+        print(f"[SETTINGS] Resolved AI_MODEL_METADATA_PATH: {self.ai_model_metadata_path} (exists: {self.ai_model_metadata_path.exists()})", flush=True)
 
     @property
     def class_names(self) -> list[str]:
