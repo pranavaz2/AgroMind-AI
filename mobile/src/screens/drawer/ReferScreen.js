@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   Alert,
-  Clipboard,
   ScrollView,
   Share,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
@@ -37,8 +37,8 @@ export default function ReferScreen() {
     }
   };
 
-  const handleCopyLink = () => {
-    Clipboard.setString(referralLink);
+  const handleCopyLink = async () => {
+    await Clipboard.setStringAsync(referralLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

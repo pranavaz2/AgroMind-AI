@@ -11,7 +11,8 @@ export default function PrivacyPolicyScreen() {
   const { t } = useLanguage();
 
   const renderBoldBullet = (key) => {
-    const fullText = t(key);
+    const fullText = t(key) || '';
+    if (!fullText) return null;
     const parts = fullText.split(': ');
     const label = parts[0];
     const desc = parts.slice(1).join(': ');
