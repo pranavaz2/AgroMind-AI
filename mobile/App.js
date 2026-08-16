@@ -20,13 +20,16 @@
  *   experience — the user never sees a blank screen.
  */
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { LogBox, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoSplashScreen from 'expo-splash-screen';
+import * as SecureStore from 'expo-secure-store';
 import AppProviders from './src/context/AppProviders';
 import AppNavigator from './src/navigation/AppNavigator';
-import { initializeModel } from './src/services/inferenceService';
+
+import ErrorBoundary from './src/components/ErrorBoundary';
+import OnboardingScreen, { ONBOARDING_KEY } from './src/screens/OnboardingScreen';
 
 // Suppress non-fatal Expo Go notifications, Require cycles, and layouts warnings.
 LogBox.ignoreLogs([
@@ -41,6 +44,21 @@ LogBox.ignoreLogs([
 ExpoSplashScreen.preventAutoHideAsync();
 
 export default function App() {
+  const [onboardingDone, setOnboardingDone] = useState(null); // null = loading
+
+  // Check if onboarding has been completed before
+  useEffect(() => {
+    SecureStore.getItemAsync(ONBOARDING_KEY)
+      .then((val) => {
+        console.log('[App] Onboarding status loaded:', val);
+        setOnboardingDone(val === 'true');
+      })
+      .catch((err) => {
+        console.warn('[App] Failed to load onboarding status:', err.message);
+        setOnboardingDone(false);
+      });
+  }, []);
+
   // Hide the native splash as soon as the React tree is laid out.
   // At this point, our custom SplashScreen component is already visible
   // underneath the native splash, so the transition is seamless.
@@ -48,18 +66,26 @@ export default function App() {
     await ExpoSplashScreen.hideAsync();
   }, []);
 
-  // Initialize the TFLite model on startup so it's ready for immediate inference
-  // (Failure is non-fatal; it will fall back to server inference)
-  useEffect(() => {
-    initializeModel();
-  }, []);
+
+
+  // Still checking AsyncStorage — don't render anything yet
+  if (onboardingDone === null) return null;
 
   return (
-    <AppProviders>
-      <View style={{ flex: 1 }} onLayout={onLayoutReady}>
-        <StatusBar style="light" />
-        <AppNavigator />
-      </View>
-    </AppProviders>
+    <ErrorBoundary>
+      <AppProviders>
+        <View style={{ flex: 1 }} onLayout={onLayoutReady}>
+          <StatusBar style="light" />
+          {!onboardingDone ? (
+            <OnboardingScreen onDone={() => {
+              console.log('[App] Onboarding onDone triggered. Setting onboardingDone=true');
+              setOnboardingDone(true);
+            }} />
+          ) : (
+            <AppNavigator />
+          )}
+        </View>
+      </AppProviders>
+    </ErrorBoundary>
   );
 }

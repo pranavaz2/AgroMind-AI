@@ -72,12 +72,27 @@ export async function analyzeCrop(imageInput, farmId, onUploadProgress) {
 }
 
 /**
- * Get all past scans for the logged-in user.
+ * Get past scans for the logged-in user with pagination and search.
  *
- * @returns {Promise<{ scans: Array }>}
+ * @param {Object} [params]
+ * @param {string} [params.search] - Search query
+ * @param {number} [params.limit] - Limit
+ * @param {number} [params.offset] - Offset
+ * @returns {Promise<{ scans: Array, total: number, limit: number, offset: number, hasMore: boolean }>}
  */
-export async function getUserScans() {
-  const response = await apiClient.get('/scans');
+export async function getUserScans(params = {}) {
+  const response = await apiClient.get('/scans', { params });
+  return response.data.data;
+}
+
+/**
+ * Delete a specific scan by ID.
+ *
+ * @param {string} scanId - The scan's UUID.
+ * @returns {Promise<Object>}
+ */
+export async function deleteScan(scanId) {
+  const response = await apiClient.delete(`/scans/${scanId}`);
   return response.data.data;
 }
 
@@ -103,46 +118,4 @@ export async function retryScan(scanId) {
   return response.data.data;
 }
 
-/**
- * Sync an on-device prediction to the server for history tracking.
- *
- * Called in the background after a successful on-device inference
- * when the device has network connectivity. The server stores the
- * scan result without re-running inference.
- *
- * @param {string|Object} imageInput - Local URI or ImagePicker asset.
- * @param {Object} localResult - The on-device prediction result.
- * @param {string} [farmId] - Optional farm to associate the scan with.
- * @returns {Promise<Object>}
- */
-export async function syncOfflineScan(imageInput, localResult, farmId) {
-  const { imageUri, filename, mimeType } = getImageUploadParts(imageInput);
-  const formData = new FormData();
 
-  formData.append('image', {
-    uri: imageUri,
-    name: filename,
-    type: mimeType,
-  });
-
-  if (farmId) {
-    formData.append('farmId', farmId);
-  }
-
-  // Attach the local prediction so the server can skip re-inference
-  formData.append('localPrediction', JSON.stringify({
-    source: 'on-device',
-    crop_name: localResult.analysis?.crop_name,
-    disease_name: localResult.analysis?.disease_name,
-    confidence_score: localResult.analysis?.confidence_score,
-    severity: localResult.analysis?.severity,
-    treatment_suggestion: localResult.analysis?.treatment_suggestion,
-  }));
-
-  const response = await apiClient.post('/scans', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    timeout: 30000,
-  });
-
-  return response.data.data;
-}

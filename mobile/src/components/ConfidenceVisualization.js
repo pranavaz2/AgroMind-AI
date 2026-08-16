@@ -22,6 +22,12 @@ const severityMeta = {
     background: theme.colors.warningSoft,
     icon: 'warning-outline',
   },
+  needs_attention: {
+    label: 'Attention needed',
+    color: theme.colors.warning,
+    background: theme.colors.warningSoft,
+    icon: 'warning-outline',
+  },
   High: {
     label: 'High risk',
     color: theme.colors.danger,
@@ -35,6 +41,13 @@ const severityMeta = {
     icon: 'alert-circle',
   },
 };
+
+function formatCleanTitle(name) {
+  if (!name || name === 'Unknown') return '';
+  let clean = String(name).replace(/___/g, ' — ').replace(/_/g, ' ');
+  clean = clean.replace(/\(maize\)/gi, 'Corn').replace(/\s+/g, ' ').trim();
+  return clean;
+}
 
 function toPercent(value) {
   const number = Number(value);
@@ -67,9 +80,13 @@ function getTrustBand(confidence) {
 }
 
 function normalizePrediction(item) {
+  const rawName = item?.label || item?.diseaseName || item?.displayName || item?.class_name || item?.class || item?.disease || item?.name || '';
+  // Use raw name as fallback if formatCleanTitle returns empty
+  const formatted = formatCleanTitle(rawName);
+  const cleanLabel = formatted || rawName || '';
   return {
-    label: item?.label || item?.diseaseName || 'Unknown',
-    confidence: toPercent(item?.confidence ?? item?.confidence_score ?? 0),
+    label: cleanLabel,
+    confidence: toPercent(item?.confidence ?? item?.confidence_score ?? item?.probability ?? 0),
   };
 }
 
@@ -104,17 +121,19 @@ export default function ConfidenceVisualization({
 }) {
   const confidencePercent = toPercent(confidence);
   const trustBand = getTrustBand(confidencePercent);
-  const severityInfo = severityMeta[severity] || {
-    label: 'Review recommended',
+  const severityInfo = severityMeta[severity] || severityMeta[String(severity).toLowerCase()] || {
+    label: severity && severity !== 'Unknown' ? String(severity).replace(/_/g, ' ') : 'Attention needed',
     color: theme.colors.warning,
     background: theme.colors.warningSoft,
-    icon: 'help-circle-outline',
+    icon: 'warning-outline',
   };
 
   const rankedPredictions = predictions
     .map(normalizePrediction)
-    .filter((item) => item.label && item.confidence > 0)
-    .slice(0, 5);
+    .filter((item) => item.confidence > 0)
+    .sort((a, b) => b.confidence - a.confidence)
+    .slice(0, 5)
+    .map((item) => ({ ...item, label: item.label || 'Unknown' }));
 
   return (
     <View style={styles.card}>

@@ -1,10 +1,35 @@
 import React, { useState } from 'react';
-import { LayoutAnimation, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { LayoutAnimation, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import ScreenContainer from '../../components/ScreenContainer';
 import { theme } from '../../constants/theme';
 import { useLanguage } from '../../context/LanguageContext';
+
+// Developer details & portfolio links
+const DEVELOPER_INFO = {
+  name: 'Pranav AZ',
+  role: 'Lead AI & Mobile Engineer',
+  bio: 'Architected and developed AgroMind AI from scratch — integrating deep learning crop disease diagnostics, real-time farm weather, and multi-lingual voice assistance.',
+  github: 'https://github.com/pranavaz2',
+  linkedin: 'https://linkedin.com/in/pranavaz',
+  website: 'https://github.com/pranavaz2',
+  email: 'mailto:pranavaz6238@gmail.com',
+};
+
+const openExternalUrl = async (url) => {
+  if (!url) return;
+  try {
+    const supported = await Linking.canOpenURL(url);
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      console.warn('Cannot open URL:', url);
+    }
+  } catch (err) {
+    console.error('Failed to open URL:', err);
+  }
+};
 
 export default function AboutScreen() {
   const navigation = useNavigation();
@@ -81,19 +106,45 @@ export default function AboutScreen() {
         {/* Developer Info */}
         <Text style={styles.listHeading}>{t('about.devTitle')}</Text>
         <View style={styles.developerCard}>
-          <Text style={styles.devTitle}>AgroMind Development Team</Text>
+          <View style={styles.devHeaderRow}>
+            <View style={styles.devAvatarBox}>
+              <Ionicons name="code-slash" size={24} color={theme.colors.primary} />
+            </View>
+            <View style={styles.devHeaderInfo}>
+              <Text style={styles.devTitle}>{DEVELOPER_INFO.name}</Text>
+              <Text style={styles.devSubtitle}>{DEVELOPER_INFO.role}</Text>
+            </View>
+          </View>
           <Text style={styles.devDesc}>
-            {t('about.devDesc')}
+            {DEVELOPER_INFO.bio}
           </Text>
+
           <View style={styles.linksRow}>
-            <TouchableOpacity style={styles.linkButton}>
+            <TouchableOpacity
+              style={styles.linkButton}
+              onPress={() => openExternalUrl(DEVELOPER_INFO.github)}
+              activeOpacity={0.7}
+            >
               <Ionicons name="logo-github" size={20} color={theme.colors.text} />
+              <Text style={styles.linkButtonText}>GitHub</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.linkButton}>
-              <Ionicons name="logo-linkedin" size={20} color={theme.colors.text} />
+
+            <TouchableOpacity
+              style={styles.linkButton}
+              onPress={() => openExternalUrl(DEVELOPER_INFO.linkedin)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="logo-linkedin" size={20} color="#0A66C2" />
+              <Text style={styles.linkButtonText}>LinkedIn</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.linkButton}>
-              <Ionicons name="mail" size={20} color={theme.colors.text} />
+
+            <TouchableOpacity
+              style={styles.linkButton}
+              onPress={() => openExternalUrl(DEVELOPER_INFO.email)}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="mail-outline" size={20} color={theme.colors.warning} />
+              <Text style={styles.linkButtonText}>Email</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -247,11 +298,35 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.borderSubtle,
     marginBottom: theme.spacing.lg,
   },
+  devHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.md,
+    marginBottom: theme.spacing.md,
+  },
+  devAvatarBox: {
+    width: 44,
+    height: 44,
+    borderRadius: theme.radius.sm,
+    backgroundColor: `${theme.colors.primary}15`,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: `${theme.colors.primary}30`,
+  },
+  devHeaderInfo: {
+    flex: 1,
+  },
   devTitle: {
     color: theme.colors.text,
-    fontSize: theme.typography.size.sm,
+    fontSize: theme.typography.size.md,
     fontWeight: 'bold',
-    marginBottom: theme.spacing.xs,
+  },
+  devSubtitle: {
+    color: theme.colors.primary,
+    fontSize: theme.typography.size.xs,
+    fontWeight: '600',
+    marginTop: 2,
   },
   devDesc: {
     color: theme.colors.textSecondary,
@@ -261,17 +336,25 @@ const styles = StyleSheet.create({
   },
   linksRow: {
     flexDirection: 'row',
-    gap: theme.spacing.md,
+    flexWrap: 'wrap',
+    gap: theme.spacing.sm,
   },
   linkButton: {
-    width: 48,
-    height: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.xs,
     borderRadius: theme.radius.round,
     backgroundColor: theme.colors.background,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: theme.colors.borderSubtle,
+    minHeight: 38,
+  },
+  linkButtonText: {
+    color: theme.colors.text,
+    fontSize: theme.typography.size.xs,
+    fontWeight: theme.typography.weight.bold,
   },
   licenseHeader: {
     flexDirection: 'row',

@@ -7,12 +7,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../../constants/theme';
 
 const SEVERITY_CONFIG = {
-  None:     { label: 'None',     progress: 0.02, color: theme.colors.success,  icon: 'checkmark-circle', description: 'No disease severity detected.' },
-  Mild:     { label: 'Mild',     progress: 0.25, color: theme.colors.success,  icon: 'leaf-outline',     description: 'Early-stage infection. Prompt action can prevent spread.' },
-  Moderate: { label: 'Moderate', progress: 0.58, color: theme.colors.warning,  icon: 'warning-outline',  description: 'Established infection. Treat within 3–5 days.' },
-  High:     { label: 'High',     progress: 0.82, color: theme.colors.danger,   icon: 'alert-circle',     description: 'Severe infection. Immediate treatment required.' },
-  Critical: { label: 'Critical', progress: 1.00, color: '#FF3B30',             icon: 'skull-outline',    description: 'Critical outbreak. Crop loss likely without urgent action.' },
-  Unknown:  { label: 'Unknown',  progress: 0.30, color: theme.colors.textSoft, icon: 'help-circle-outline', description: 'Severity could not be determined from the image.' },
+  None:             { label: 'None',     progress: 0.02, color: theme.colors.success,  icon: 'checkmark-circle',   description: 'No disease severity detected.' },
+  Mild:             { label: 'Mild',     progress: 0.25, color: theme.colors.success,  icon: 'leaf-outline',       description: 'Early-stage infection. Prompt action can prevent spread.' },
+  Moderate:         { label: 'Moderate', progress: 0.58, color: theme.colors.warning,  icon: 'warning-outline',    description: 'Established infection. Treat within 3–5 days.' },
+  High:             { label: 'High',     progress: 0.82, color: theme.colors.danger,   icon: 'alert-circle',       description: 'Severe infection. Immediate treatment required.' },
+  Critical:         { label: 'Critical', progress: 1.00, color: '#FF3B30',             icon: 'skull-outline',      description: 'Critical outbreak. Crop loss likely without urgent action.' },
+  Unknown:          { label: 'Unknown',  progress: 0.30, color: theme.colors.textSoft, icon: 'help-circle-outline',description: 'Severity could not be determined from the image.' },
 };
 
 export default function SeverityMeter({ severity = 'Unknown', confidence = 0 }) {

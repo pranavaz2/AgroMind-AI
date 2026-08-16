@@ -10,9 +10,7 @@ If the IP is different from 10.242.125.15, update these two files:
 ──────────────────────────────────────────────────────────────
 APK MODE (just open the installed APK on your phone)
 ──────────────────────────────────────────────────────────────
-Only 1 terminal needed:
-
-  cd "c:\Users\prana\OneDrive\Desktop\my projects\Agromind 3.1\ai-service"
+Only 1 terminal needed:cd "c:\Users\prana\OneDrive\Desktop\my projects\Agromind 3.1\ai-service"
   .venv\Scripts\python run.py
 
 Wait until you see: Application startup complete.
@@ -35,7 +33,9 @@ Terminal 2 — Expo:
 
 Scan the QR code with Expo Go on your phone.
 
-──────────────────────────────────────────────────────────────
+──────────────────────────────
+
+  ────────────────────────────────
 Quick health check (optional)
 ──────────────────────────────────────────────────────────────
 Paste in any terminal after starting the backend:
@@ -43,3 +43,7 @@ Paste in any terminal after starting the backend:
   Invoke-RestMethod -Uri "http://10.242.125.15:5000/api/v1/health"
 
 Should return: success: True, status: healthy
+
+
+
+windows firewall command:-netsh advfirewall firewall add rule name="AgroMind API" dir=in action=allow protocol=TCP localport=5000

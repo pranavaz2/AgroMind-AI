@@ -26,6 +26,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AUTH_ROUTES } from '../constants/routes';
 import LoginScreen from '../screens/auth/LoginScreen';
 import SignupScreen from '../screens/auth/SignupScreen';
+import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -38,13 +39,14 @@ export default function AuthNavigator() {
         // This feels like stepping forward to sign up and
         // stepping back to return to login.
         animation: 'slide_from_right',
-        animationDuration: 250,
-        // Allow swipe-back gesture from Login ← Signup on iOS.
+        animationDuration: 300,
         gestureEnabled: true,
+        customAnimationOnGesture: true,
       }}
     >
       <Stack.Screen name={AUTH_ROUTES.LOGIN} component={LoginScreen} />
       <Stack.Screen name={AUTH_ROUTES.SIGNUP} component={SignupScreen} />
+      <Stack.Screen name={AUTH_ROUTES.FORGOT_PASSWORD} component={ForgotPasswordScreen} />
     </Stack.Navigator>
   );
 }

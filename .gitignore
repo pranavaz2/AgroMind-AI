@@ -55,8 +55,10 @@ ai-service/models/*.csv
 ai-service/models/*.png
 ai-service/models/*
 !ai-service/models/.gitkeep
-!ai-service/models/plant_disease_model.keras
 !ai-service/models/class_names.json
+!ai-service/models/model_metadata.json
+!ai-service/models/mobilenet_model.py
+!ai-service/models/__init__.py
 
-# Do NOT commit large trained models to GitHub!
+# Do NOT commit large trained models to GitHub (>100MB limit)!
 # Host them on GitHub Releases, Hugging Face, or AWS S3.

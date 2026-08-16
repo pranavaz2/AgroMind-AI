@@ -60,7 +60,7 @@ const TOKEN_KEY = 'agromind_auth_token';
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
-  timeout: 15000,   // 15 seconds — prevents the app from hanging forever.
+  timeout: 25000,   // 25 seconds — extra headroom for slow mobile connections.
   headers: {
     'Content-Type': 'application/json',
   },

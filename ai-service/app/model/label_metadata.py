@@ -52,14 +52,22 @@ def parse_label(label: str) -> LabelMetadata:
 
     if is_healthy:
         category = "healthy"
-    elif any(term in normalized_disease for term in ("blight", "rot", "mold", "mildew", "scab")):
+    elif any(term in normalized_disease for term in ("anthracnose", "mould", "mold")):
         category = "fungal"
-    elif any(term in normalized_disease for term in ("virus", "mosaic", "curl")):
-        category = "viral"
-    elif any(term in normalized_disease for term in ("spot", "speck", "bacterial")):
+    elif any(term in normalized_disease for term in ("canker", "bacterial")):
         category = "bacterial"
-    elif "rust" in normalized_disease:
+    elif any(term in normalized_disease for term in ("virus", "curl")):
+        category = "viral"
+    elif "deficiency" in normalized_disease:
+        category = "deficiency"
+    elif any(term in normalized_disease for term in ("mites", "pest")):
+        category = "pest"
+    elif "dry" in normalized_disease:
+        category = "environmental"
+    elif any(term in normalized_disease for term in ("blight", "rot", "mildew", "scab", "rust")):
         category = "fungal"
+    elif any(term in normalized_disease for term in ("spot", "speck")):
+        category = "bacterial"
     else:
         category = "unknown"
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import ScreenContainer from '../../components/ScreenContainer';
 import { ROOT_ROUTES } from '../../constants/routes';
 import { theme } from '../../constants/theme';
-import { analyzeCrop } from '../../services/scanService';
+import { analyzeLeaf } from '../../services/inferenceService';
 import { notifyDiseaseAlert, notifyScanCompletion } from '../../services/notificationService';
 
 export default function ScanScreen({ navigation }) {
@@ -68,7 +68,6 @@ export default function ScanScreen({ navigation }) {
       return;
     }
 
-    // Basic Validation
     const ext = selectedImage.uri.split('.').pop()?.toLowerCase();
     const validExts = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'];
     if (!validExts.includes(ext)) {
@@ -83,24 +82,26 @@ export default function ScanScreen({ navigation }) {
 
     setErrorMessage('');
     setIsAnalyzing(true);
-    setUploadProgress(0);
-    
+    setUploadProgress(8);
+
     try {
       const imageUri = selectedImage.uri;
-      // The API orchestrates Node + FastAPI with multipart form-data
-      const result = await analyzeCrop(selectedImage, null, (progress) => {
-        setUploadProgress(progress);
+      const result = await analyzeLeaf(selectedImage, {
+        preferOnDevice: true,
+        onProgress: (value) => setUploadProgress(Math.max(8, Math.min(95, value))),
       });
-      
-      await notifyScanCompletion(result);
-      await notifyDiseaseAlert(result);
+      setUploadProgress(100);
+
+      notifyScanCompletion(result).catch(() => {});
+      notifyDiseaseAlert(result).catch(() => {});
+
       setSelectedImage(null);
       navigation.navigate(ROOT_ROUTES.RESULT, {
         imageUri,
         scanData: result,
+        retakeGuidance: 'Retake with one affected leaf in bright shade, 15-20 cm from the camera, with the spots clearly visible.',
       });
     } catch (error) {
-      // Graceful AI service handling (503/504)
       const errStr = error.message?.toLowerCase() || '';
       if (errStr.includes('503') || errStr.includes('504') || errStr.includes('unavailable') || errStr.includes('timed out')) {
         setErrorMessage('AI Service is currently booting up or unavailable. Please retry in a few moments.');
@@ -116,6 +117,7 @@ export default function ScanScreen({ navigation }) {
   return (
     <ScreenContainer padded={false}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerBadge}>
@@ -145,8 +147,8 @@ export default function ScanScreen({ navigation }) {
                 <View style={[StyleSheet.absoluteFill, styles.analyzingOverlay]}>
                   <ActivityIndicator size="large" color={theme.colors.primary} />
                   <Text style={styles.analyzingOverlayText}>
-                    {uploadProgress < 100 
-                      ? `Uploading... ${uploadProgress}%` 
+                    {uploadProgress < 100
+                      ? `Uploading... ${uploadProgress}%`
                       : 'Analyzing crop disease using AgroMind AI...'}
                   </Text>
                 </View>
@@ -174,7 +176,7 @@ export default function ScanScreen({ navigation }) {
           )}
         </View>
 
-        {/* Expandable Scan Tips Card */}
+        {/* Scan Tips */}
         <View style={styles.tipsContainer}>
           <TouchableOpacity
             style={styles.tipsHeader}
@@ -278,13 +280,13 @@ export default function ScanScreen({ navigation }) {
             ) : (
               <>
                 {errorMessage ? (
-                   <Ionicons name="refresh" size={22} color={theme.colors.background} />
+                  <Ionicons name="refresh" size={22} color={theme.colors.background} />
                 ) : (
-                   <Ionicons
-                     name="scan"
-                     size={22}
-                     color={selectedImage ? theme.colors.background : theme.colors.textSoft}
-                   />
+                  <Ionicons
+                    name="scan"
+                    size={22}
+                    color={selectedImage ? theme.colors.background : theme.colors.textSoft}
+                  />
                 )}
                 <Text style={[
                   styles.scanButtonText,
@@ -296,7 +298,6 @@ export default function ScanScreen({ navigation }) {
             )}
           </LinearGradient>
         </TouchableOpacity>
-
 
       </ScrollView>
     </ScreenContainer>
@@ -427,6 +428,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 260,
   },
+
+  // ── Tips ──
   tipsContainer: {
     marginTop: theme.spacing.md,
     borderRadius: theme.radius.md,

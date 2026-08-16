@@ -65,8 +65,8 @@ export default function HelpCentreScreen() {
     {
       id: '6',
       category: 'Internet Issues',
-      question: t('help.faq6_q') || 'Does the app work offline?',
-      answer: t('help.faq6_a') || 'Yes! AgroMind AI includes on-device model support so you can perform scans in areas with low or no internet connectivity.',
+      question: t('help.faq6_q') || 'Does the app require an internet connection?',
+      answer: t('help.faq6_a') || 'Yes, AgroMind AI connects to our cloud AI service to analyze crop leaves in real-time with comprehensive multi-crop disease detection.',
     },
   ];
 

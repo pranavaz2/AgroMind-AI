@@ -67,6 +67,8 @@ export default function CommunityScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [commentDrafts, setCommentDrafts] = useState({});
   const [search, setSearch] = useState('');
+  const [cropFilter, setCropFilter] = useState('');
+  const [locationFilter, setLocationFilter] = useState('');
   const [sortBy, setSortBy] = useState('LATEST');
   const [expandedComments, setExpandedComments] = useState({});
   const [postComments, setPostComments] = useState({});
@@ -79,26 +81,38 @@ export default function CommunityScreen() {
     imageUri: null,
   });
 
-  const feedParams = useMemo(() => ({ type: filter }), [filter]);
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const feedParams = useMemo(() => ({ type: filter, search: debouncedSearch }), [filter, debouncedSearch]);
 
   const filteredPosts = useMemo(() => {
     let result = [...posts];
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      result = result.filter(p =>
-        p.body?.toLowerCase().includes(q) ||
-        p.title?.toLowerCase().includes(q) ||
-        p.cropName?.toLowerCase().includes(q) ||
-        (p.author?.fullName || '').toLowerCase().includes(q)
-      );
-    }
+    // Removed client-side search filtering since it's now done server-side.
     if (sortBy === 'MOST_LIKED') {
       result = [...result].sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
     } else if (sortBy === 'UNANSWERED') {
       result = result.filter(p => p.type === 'QUESTION' && (p.commentCount || 0) === 0);
     }
+    if (cropFilter.trim()) {
+      const q = cropFilter.trim().toLowerCase();
+      result = result.filter(p => String(p.cropName || '').toLowerCase().includes(q));
+    }
+    if (locationFilter.trim()) {
+      const q = locationFilter.trim().toLowerCase();
+      result = result.filter(p => (
+        String(p.location || '').toLowerCase().includes(q)
+        || String(p.author?.location || '').toLowerCase().includes(q)
+      ));
+    }
     return result;
-  }, [posts, search, sortBy]);
+  }, [posts, sortBy, cropFilter, locationFilter]);
 
   const loadFeed = useCallback(async ({ refresh = false } = {}) => {
     if (refresh) setIsRefreshing(true);
@@ -239,6 +253,7 @@ export default function CommunityScreen() {
 
   function renderPost({ item }) {
     const isMine = item.author?.id === user?.id;
+    const workedForMe = /worked for me|this worked|helped my crop|recovered/i.test(`${item.title || ''} ${item.body || ''}`);
 
     return (
       <View style={styles.postCard}>
@@ -267,7 +282,7 @@ export default function CommunityScreen() {
         {item.title ? <Text style={styles.postTitle}>{item.title}</Text> : null}
         <Text style={styles.postBody}>{item.body}</Text>
 
-        {(item.cropName || item.isResolved) && (
+        {(item.cropName || item.isResolved || workedForMe) && (
           <View style={styles.tagRow}>
             {item.cropName ? (
               <View style={styles.tag}>
@@ -279,6 +294,12 @@ export default function CommunityScreen() {
               <View style={[styles.tag, styles.resolvedTag]}>
                 <Ionicons name="checkmark-circle" size={13} color={theme.colors.success} />
                 <Text style={[styles.tagText, styles.resolvedText]}>Resolved</Text>
+              </View>
+            ) : null}
+            {workedForMe ? (
+              <View style={[styles.tag, styles.workedTag]}>
+                <Ionicons name="sparkles" size={13} color={theme.colors.info} />
+                <Text style={[styles.tagText, styles.workedText]}>Worked for me</Text>
               </View>
             ) : null}
           </View>
@@ -409,6 +430,29 @@ export default function CommunityScreen() {
                   </TouchableOpacity>
                 );
               })}
+            </View>
+
+            <View style={styles.localFilterRow}>
+              <View style={styles.localFilterInputWrap}>
+                <Ionicons name="nutrition-outline" size={15} color={theme.colors.warning} />
+                <TextInput
+                  value={cropFilter}
+                  onChangeText={setCropFilter}
+                  placeholder="Crop"
+                  placeholderTextColor={theme.colors.textSoft}
+                  style={styles.localFilterInput}
+                />
+              </View>
+              <View style={styles.localFilterInputWrap}>
+                <Ionicons name="location-outline" size={15} color={theme.colors.info} />
+                <TextInput
+                  value={locationFilter}
+                  onChangeText={setLocationFilter}
+                  placeholder="Location"
+                  placeholderTextColor={theme.colors.textSoft}
+                  style={styles.localFilterInput}
+                />
+              </View>
             </View>
 
             {/* Sort options */}
@@ -610,6 +654,28 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
     marginTop: theme.spacing.sm,
   },
+  localFilterRow: {
+    flexDirection: 'row',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.sm,
+  },
+  localFilterInputWrap: {
+    flex: 1,
+    minHeight: 42,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.sm,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+  },
+  localFilterInput: {
+    flex: 1,
+    color: theme.colors.text,
+    fontSize: theme.typography.size.sm,
+  },
   sortChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -752,6 +818,12 @@ const styles = StyleSheet.create({
   },
   resolvedText: {
     color: theme.colors.success,
+  },
+  workedTag: {
+    backgroundColor: theme.colors.infoSoft,
+  },
+  workedText: {
+    color: theme.colors.info,
   },
   postImage: {
     width: '100%',

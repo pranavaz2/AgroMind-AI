@@ -216,3 +216,18 @@ class Feedback(Base):
     created_at = Column(DateTime, default=now)
 
     user = relationship("User", back_populates="feedbacks")
+
+
+class PasswordResetToken(Base):
+    """
+    Stores hashed OTPs for the forgot-password flow.
+    Each token is single-use and expires after 15 minutes.
+    """
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    token_hash = Column(String, nullable=False)       # SHA-256 hash of the 6-digit OTP
+    expires_at = Column(DateTime, nullable=False)
+    used = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=now)

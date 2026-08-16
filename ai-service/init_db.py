@@ -244,6 +244,18 @@ def init_db():
             )
         """)
 
+        # ── PASSWORD RESET TOKENS ──────────────────────────────────────
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS password_reset_tokens (
+                id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id     UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                token_hash  VARCHAR NOT NULL,
+                expires_at  TIMESTAMP NOT NULL,
+                used        BOOLEAN DEFAULT FALSE,
+                created_at  TIMESTAMP DEFAULT NOW()
+            )
+        """)
+
         conn.commit()
         cur.close()
         conn.close()

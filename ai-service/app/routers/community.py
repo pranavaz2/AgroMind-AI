@@ -102,6 +102,7 @@ class ResolveIn(BaseModel):
 def get_feed(
     cursor: str = Query(None),
     type: str = Query(None),
+    search: str = Query(None, description="Filter posts by title or body"),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -114,6 +115,16 @@ def get_feed(
             filters.append(CommunityPost.created_at < cursor_dt)
         except ValueError:
             pass
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        from sqlalchemy import or_
+        filters.append(
+            or_(
+                CommunityPost.title.ilike(pattern),
+                CommunityPost.body.ilike(pattern),
+                CommunityPost.crop_name.ilike(pattern),
+            )
+        )
 
     posts_q = (
         db.query(CommunityPost)

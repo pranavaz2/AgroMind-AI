@@ -12,6 +12,34 @@
  *   - isHealthy boolean
  */
 
+import { theme } from '../constants/theme';
+
+// ── Category Inference ───────────────────────────────────────────────
+
+
+export function inferDiseaseCategory(diseaseName = '', category = '') {
+  if (category && category !== 'unknown') return category.toLowerCase();
+  const name = String(diseaseName).toLowerCase();
+  
+  if (name.includes('healthy')) return 'healthy';
+  if (name.includes('bacterial') || name.includes('canker') || name.includes('greening')) return 'bacterial';
+  if (name.includes('virus') || name.includes('mosaic') || name.includes('curl') || name.includes('yellow_leaf')) return 'viral';
+  if (name.includes('mite') || name.includes('aphid') || name.includes('pest') || name.includes('insect')) return 'pest';
+  if (name.includes('deficiency') || name.includes('chlorosis') || name.includes('scald')) return 'deficiency';
+  if (
+    name.includes('blight') ||
+    name.includes('spot') ||
+    name.includes('rust') ||
+    name.includes('mildew') ||
+    name.includes('rot') ||
+    name.includes('scab') ||
+    name.includes('mold') ||
+    name.includes('fungal')
+  ) return 'fungal';
+
+  return 'fungal';
+}
+
 // ── Progression Risk ─────────────────────────────────────────────────
 
 const PROGRESSION_DATA = {
@@ -125,10 +153,53 @@ const PROGRESSION_DATA = {
     Moderate: { level: 'Medium', description: 'Unclassified moderate-severity disease. Seek expert diagnosis.', stages: [] },
     High: { level: 'High', description: 'Severe unclassified disease. Isolate affected plants and seek immediate expert help.', stages: [] },
   },
+  deficiency: {
+    Mild: {
+      level: 'Low',
+      description: 'Nutrient deficiency in early stage. Correctable with targeted fertilization.',
+      stages: [
+        { label: 'Leaf discolouration', detail: 'Light green or yellow patches appear between leaf veins.' },
+        { label: 'Stunted growth', detail: 'Deficiency slows down shoot development and reduces canopy size.' },
+        { label: 'Poor fruit set', detail: 'Severely deficient trees fail to blossom or drop flowers early.' },
+        { label: 'Yield reduction', detail: 'Chronic deficiency leads to small, dry, or tasteless fruit.' },
+      ],
+    },
+    Moderate: { level: 'Medium', description: 'Moderate nutrient deficiency. Apply micronutrients and organic fertilizer.', stages: [] },
+    High: { level: 'High', description: 'Severe nutrient deficiency. Leaf necrosis and twig dieback possible.', stages: [] },
+  },
+  pest: {
+    Mild: {
+      level: 'Low',
+      description: 'Minor pest infestation detected. Monitor closely to contain.',
+      stages: [
+        { label: 'Leaf speckling', detail: 'Tiny yellow spots appear from pest feeding.' },
+        { label: 'Webbing/Canopy spread', detail: 'Pests multiply rapidly in hot, dry conditions, forming fine webs.' },
+        { label: 'Leaf drop', detail: 'Heavy infestation causes leaves to dry up and drop.' },
+        { label: 'Dieback', detail: 'Chronic pest pressure weakens twigs, causing dieback and fruit damage.' },
+      ],
+    },
+    Moderate: { level: 'Medium', description: 'Moderate pest infestation. Spray organic pesticides like neem oil.', stages: [] },
+    High: { level: 'High', description: 'Severe pest outbreak. Immediate miticide or insecticide treatment needed.', stages: [] },
+  },
+  environmental: {
+    Mild: {
+      level: 'Low',
+      description: 'Early signs of water or heat stress. Correct watering schedule immediately.',
+      stages: [
+        { label: 'Leaf curling', detail: 'Leaves curl inward to conserve moisture.' },
+        { label: 'Dry tips', detail: 'Edges and tips of leaves turn brown and crispy.' },
+        { label: 'Defoliation', detail: 'Plant drops leaves to survive severe drought/heat.' },
+        { label: 'Sunscald/Dieback', detail: 'Branches are exposed to direct sun, causing bark cracking.' },
+      ],
+    },
+    Moderate: { level: 'Medium', description: 'Moderate heat/water stress. Apply mulch and increase irrigation frequency.', stages: [] },
+    High: { level: 'High', description: 'Critical dehydration. Plant viability is threatened.', stages: [] },
+  },
 };
 
-export function getProgressionRisk(category = 'unknown', severity = 'Moderate') {
-  const catData = PROGRESSION_DATA[category] || PROGRESSION_DATA.unknown;
+export function getProgressionRisk(category = 'unknown', severity = 'Moderate', diseaseName = '') {
+  const cat = inferDiseaseCategory(diseaseName, category);
+  const catData = PROGRESSION_DATA[cat] || PROGRESSION_DATA.unknown;
   return catData[severity] || catData.Moderate || catData.Mild || {
     level: 'Medium',
     description: 'Disease progression risk assessed as moderate.',
@@ -138,103 +209,247 @@ export function getProgressionRisk(category = 'unknown', severity = 'Moderate') 
 
 // ── Organic & Chemical Treatments ────────────────────────────────────
 
-const ORGANIC_TREATMENTS = {
-  fungal: {
+const DISEASE_SPECIFIC_ORGANIC = {
+  healthy: {
     steps: [
-      'Mix 1 tsp baking soda + 1 tsp liquid soap in 1 L water. Spray on affected leaves every 3 days.',
-      'Apply neem oil solution (5 ml per litre of water) in the early morning or evening.',
-      'Remove and destroy heavily infected leaves — do not compost them.',
-      'Spray diluted milk (1:9 milk to water) on foliage weekly as a preventive measure.',
-      'Improve airflow between plants by pruning dense foliage.',
+      'No disease treatment required. Continue routine organic plant maintenance.',
+      'Apply preventive compost tea or Panchagavya (30 ml/L) monthly to maintain robust leaf immunity.',
+      'Maintain balanced irrigation and keep garden beds free of weed hosts.',
     ],
-    method: 'Foliar spray in early morning or evening. Repeat every 5–7 days.',
-    precaution: 'Test on a small area first. Avoid spraying in direct sunlight to prevent leaf burn.',
+    method: 'Routine bio-stimulant foliar spray once a month.',
+    precaution: 'Maintain weekly field walks to spot any early signs of pests or lesions.',
   },
-  bacterial: {
+  bacterial_spot: {
     steps: [
-      'Remove infected leaves and branches with sterilised scissors. Dip in 10% bleach between cuts.',
-      'Apply copper-based organic spray (copper sulphate + lime, Bordeaux mixture) to affected areas.',
-      'Avoid overhead irrigation — use drip or furrow irrigation to keep foliage dry.',
-      'Mulch the base of plants to prevent soil splash back onto leaves.',
-      'Apply compost tea to strengthen plant immunity.',
+      'Spray copper octanoate or Bordeaux mixture (1% copper sulphate + lime) in early morning.',
+      'Prune infected lower leaves using shears sterilized in 70% isopropyl alcohol between cuts.',
+      'Apply garlic extract & neem oil solution (5 ml/L) as a natural antibacterial shield.',
+      'Mulch 5–10 cm around plant bases to block soil-splashed bacterial spores.',
+      'Switch to drip irrigation to keep foliage completely dry.',
     ],
-    method: 'Spray Bordeaux mixture on leaves and stems. Reapply after rain.',
-    precaution: 'Wear gloves when handling infected plants. Disinfect all tools after use.',
+    method: 'Foliar spray on leaves and stems every 5–7 days following rain or wet weather.',
+    precaution: 'Do not handle healthy plants with wet hands or unsterilised garden tools.',
   },
-  viral: {
+  early_blight: {
     steps: [
-      'Remove and destroy severely infected plants immediately to prevent virus spread.',
-      'Control insect vectors: spray neem oil or insecticidal soap to manage aphids and whiteflies.',
-      'Install yellow sticky traps around the field to monitor and catch flying insects.',
-      'Avoid planting near weeds — clear a 2–3 metre boundary around the crop.',
-      'Use reflective mulch to repel aphids and whiteflies from the crop canopy.',
+      'Apply bio-fungicide containing Bacillus subtilis (Serenade) at 4–6 ml/L.',
+      'Prune all bottom leaves up to 30 cm from ground level where target spots originate.',
+      'Spray compost tea mixed with 1 tsp baking soda and liquid soap per litre of water.',
+      'Mulch beds heavily with clean straw to block soilborne Alternaria fungal spores.',
+      'Enforce 3-year crop rotation — do not plant tomatoes, potatoes, or eggplants in the same bed.',
     ],
-    method: 'Focus on vector control. No direct treatment for the virus itself is available.',
-    precaution: 'Viruses have no cure. Remove infected plants promptly to protect healthy ones.',
+    method: 'Foliar spray at 5–7 day intervals starting from lower leaf canopy.',
+    precaution: 'Spray in early morning so foliage dries quickly in sunlight.',
   },
-  unknown: {
+  late_blight: {
     steps: [
-      'Isolate affected plants from healthy ones where possible.',
-      'Apply neem oil spray as a broad-spectrum organic measure.',
-      'Improve drainage and reduce leaf wetness.',
-      'Monitor daily and take a close-up photo to help with accurate diagnosis.',
+      'Apply copper hydroxide / Bordeaux mixture immediately — Late Blight can destroy plants in 48 hours.',
+      'Prune and seal infected stems and black-spotted leaves in plastic bags (do not compost!).',
+      'Spray bio-control agent Trichoderma viride or Bacillus amyloliquefaciens (5 g/L).',
+      'Hill up potato tubers with soil to protect buried tubers from spores washed down by rain.',
+      'Maximize row spacing to provide maximum air ventilation across the field.',
     ],
-    method: 'General supportive care until diagnosis is confirmed.',
-    precaution: 'Avoid applying any treatment until disease type is confirmed to prevent worsening.',
+    method: 'Immediate foliar spray upon first water-soaked spot. Reapply every 3–5 days in wet weather.',
+    precaution: 'Act immediately; Phytophthora spores travel long distances on wind currents.',
+  },
+  powdery_mildew: {
+    steps: [
+      'Mix 1 tbsp potassium bicarbonate (or baking soda) + 1 tsp horticultural oil in 4 L water. Spray weekly.',
+      'Apply cold-pressed Neem oil (5 ml/L) or Wettable Sulphur (3 g/L) at first white powdery film.',
+      'Spray 1:9 cow milk to water ratio on foliage in full sunlight (milk proteins act as natural antiseptic).',
+      'Prune overlapping branches to increase direct sunlight exposure and airflow.',
+    ],
+    method: 'Spray foliage thoroughly every 5–7 days.',
+    precaution: 'Do not apply sulphur when temperature exceeds 32°C to prevent leaf scorch.',
+  },
+  leaf_mold: {
+    steps: [
+      'Apply bio-fungicide Bacillus subtilis or Trichoderma harzianum (5 g/L) on undersides of leaves.',
+      'Increase greenhouse ventilation; keep relative humidity strictly below 85%.',
+      'Prune lower pale yellow leaves to eliminate dense humidity traps.',
+      'Spray copper soap solution every 7 days during warm, humid conditions.',
+    ],
+    method: 'Spray leaf undersides where olive-green velvety mold grows.',
+    precaution: 'Avoid watering late in the evening to keep night leaves dry.',
+  },
+  virus: {
+    steps: [
+      'Install yellow sticky traps (10–15 per acre) to catch flying whitefly and aphid vectors.',
+      'Spray neem seed kernel extract (NSKE 5%) or insecticidal potassium soap (10 ml/L) to manage vector insects.',
+      'Reflective silver plastic mulch under plants repels incoming vector insects.',
+      'Remove severely stunted or yellow-curled mosaic plants immediately to protect neighbouring crop.',
+    ],
+    method: 'Vector control spray every 3–5 days; prompt rogueing of infected plants.',
+    precaution: 'Plant viruses cannot be cured by chemicals — vector management is the only protection.',
+  },
+  scab_rust: {
+    steps: [
+      'Apply Lime Sulphur (10 ml/L) or Liquid Copper Soap at leaf flush and post-blossom.',
+      'Rake up and burn or bury fallen leaves and rusted crop residue at season end.',
+      'Spray bio-control Bacillus subtilis or Trichoderma harzianum (5 g/L).',
+    ],
+    method: 'Preventive spray during damp spring growth.',
+    precaution: 'Clean garden tools after working near infected trees.',
+  },
+  pest_mites: {
+    steps: [
+      'Spray cold-pressed neem oil (5 ml/L) mixed with dish soap to smother adult mites and eggs.',
+      'Blast leaf undersides with a strong jet of clean water to knock off spider mite webs.',
+      'Release predatory mites (Phytoseiulus persimilis) or lacewing larvae.',
+    ],
+    method: 'Spray undersides of leaves in late evening.',
+    precaution: 'Avoid spraying during noon hours to prevent leaf scorching.',
+  },
+  deficiency: {
+    steps: [
+      'Apply well-rotted vermicompost (2-3 kg per plant) around root drip zone.',
+      'Foliar spray seaweed extract (3 ml/L) + liquid humic acid.',
+      'Incorporate wood ash for potassium or crushed eggshells/lime for calcium deficiency (blossom end rot).',
+    ],
+    method: 'Soil basin application + bi-weekly foliar liquid feed.',
+    precaution: 'Check soil pH — extreme pH locks out micronutrient absorption.',
   },
 };
 
-const CHEMICAL_TREATMENTS = {
-  fungal: {
+const DISEASE_SPECIFIC_CHEMICAL = {
+  healthy: {
     steps: [
-      'Apply a registered fungicide (mancozeb, chlorothalonil, or azoxystrobin) as per label.',
-      'Begin treatment at first sign of disease — do not wait for severe infection.',
-      'Rotate between different fungicide groups to prevent resistance.',
-      'Ensure complete coverage of upper and lower leaf surfaces.',
-      'Stop application at least 7–14 days before harvest (check product label).',
+      'No chemical pesticides or fungicides required for healthy plants.',
+      'Apply balanced NPK fertilizer (19-19-19) based on soil test recommendations.',
+      'Apply micro-nutrients only if soil deficiency is indicated.',
     ],
-    method: 'Foliar spray at 7–10 day intervals during active infection. Reduce to 14 days in dry conditions.',
-    precaution: '⚠️ Wear full PPE (gloves, mask, goggles). Follow label rates exactly. Never apply near water sources.',
+    method: 'Standard agronomic maintenance.',
+    precaution: 'Avoid prophylactic chemical sprays on healthy foliage.',
   },
-  bacterial: {
+  bacterial_spot: {
     steps: [
-      'Apply copper-based bactericide (copper hydroxide or copper oxychloride) per label instructions.',
-      'Combine with mancozeb for improved disease control (if permitted in your region).',
-      'Apply immediately after pruning infected material to protect wounds.',
-      'Avoid application in high temperatures (>30°C) or strong wind conditions.',
-      'Do not apply within the pre-harvest interval stated on the product label.',
+      'Spray Copper Hydroxide (Kocide 3000) at 1.5–2.0 g/L or Copper Oxychloride 50% WP at 2.5 g/L.',
+      'Tank-mix copper with Mancozeb 75% WP (2 g/L) for superior bacterial suppression.',
+      'For severe bacterial canker, apply Streptomycin Sulphate + Tetracycline per local agricultural guidance.',
+      'Ensure complete coverage of both upper leaf surfaces and undersides.',
+      'Observe a 7-day pre-harvest safety interval (PHI).',
     ],
-    method: 'Spray at first symptom appearance and repeat every 7–14 days during wet weather.',
-    precaution: '⚠️ Copper accumulates in soil — minimise usage. Consult a local agronomist before applying.',
+    method: 'Spray at first spot detection. Reapply every 7–10 days during rainy periods.',
+    precaution: '⚠️ Copper accumulates in soil — avoid excessive application. Wear respiratory mask during spray.',
   },
-  viral: {
+  early_blight: {
     steps: [
-      'Apply a registered insecticide (imidacloprid, thiamethoxam) to control aphid/whitefly vectors.',
-      'Use systemic insecticides for longer residual protection against sucking insects.',
-      'Apply at 7-day intervals during peak vector season.',
-      'Combine with mineral oil spray to reduce virus transmission efficiency.',
-      'Record all chemical applications in your farm diary for compliance.',
+      'Apply Chlorothalonil 75% WP (2 g/L) or Mancozeb 75% WP (2.5 g/L) at first symptom spot.',
+      'For active infections, switch to systemic Difenoconazole 25% EC (0.5 ml/L) or Azoxystrobin 23% SC (1 ml/L).',
+      'Alternate between contact (Mancozeb) and systemic (Azoxystrobin) to prevent fungal resistance.',
+      'Maintain a 7–10 day spray schedule during humid weather.',
     ],
-    method: 'Target insect vectors, not the virus itself. Spray at first sign of vector pressure.',
-    precaution: '⚠️ Observe pollinator safety — avoid applying when crops are in flower. Read the label carefully.',
+    method: 'Complete canopy coverage focusing on lower leaf stems.',
+    precaution: '⚠️ Mind pre-harvest interval (PHI) of 7–14 days before picking fruits.',
   },
-  unknown: {
+  late_blight: {
     steps: [
-      'Do not apply chemical treatments until disease type is confirmed.',
-      'Contact your local agricultural extension service for a soil/leaf sample test.',
-      'If urgency requires action, a broad-spectrum copper fungicide-bactericide may be used as a precaution.',
+      'Apply systemic Metalaxyl + Mancozeb (Ridomil Gold) at 2.5 g/L or Cymoxanil + Mancozeb (Curzate) at 2 g/L.',
+      'In high-risk rainy periods, spray Dimethomorph 50% WP (1 g/L) or Fluopicolide + Propamocarb.',
+      'Ensure thorough coverage on both upper leaf surfaces and main vine stems.',
+      'Reapply every 5–7 days when relative humidity exceeds 80%.',
     ],
-    method: 'Await confirmed diagnosis before committing to a chemical programme.',
-    precaution: '⚠️ Incorrect chemical application can worsen the condition and create resistance. Confirm first.',
+    method: 'Systemic foliar spray at emergency outbreak speeds.',
+    precaution: '⚠️ High resistance risk — do not exceed 2 consecutive applications of Metalaxyl.',
+  },
+  powdery_mildew: {
+    steps: [
+      'Apply Myclobutanil 10% WP (0.4 g/L) or Penconazole 10% EC (0.5 ml/L).',
+      'Use Azoxystrobin 23% SC (1 ml/L) or Tebuconazole 25.9% EC (1 ml/L) for established white coating.',
+      'Alternate systemic triazoles with Sulfur 80% WP (3 g/L) contact spray.',
+    ],
+    method: 'Thorough foliar spray targeting white powdery patches.',
+    precaution: '⚠️ Rotate chemical groups to prevent rapid powdery mildew fungicide resistance.',
+  },
+  leaf_mold: {
+    steps: [
+      'Apply Chlorothalonil 75% WP (2 g/L) or Difenoconazole 25% EC (0.5 ml/L).',
+      'Spray Copper Oxychloride (2.5 g/L) combined with Mancozeb (2 g/L).',
+      'Spray at 7–10 day intervals during high humidity.',
+    ],
+    method: 'Target undersides of upper and mid-canopy leaves.',
+    precaution: '⚠️ Wear protective goggles and gloves while spraying overhead.',
+  },
+  virus: {
+    steps: [
+      'Apply systemic insecticide Imidacloprid 17.8% SL (0.5 ml/L) or Thiamethoxam 25% WG (0.3 g/L) to control whiteflies.',
+      'Spray Acetamiprid 20% SP (0.5 g/L) or Spiromesifen 22.9% SC (1 ml/L) targeting vector breeding sites.',
+      'Apply mineral oil (10 ml/L) to prevent virus transmission during insect feeding.',
+    ],
+    method: 'Systemic vector knockdown spray.',
+    precaution: '⚠️ Avoid spraying systemic neonicotinoids during flowering to protect honey bees.',
+  },
+  scab_rust: {
+    steps: [
+      'Apply Captan 50% WP (2.5 g/L) or Mancozeb 75% WP (2 g/L) as contact protective barrier.',
+      'For curative rust/scab control, spray Difenoconazole 25% EC (0.5 ml/L) or Propiconazole 25% EC (1 ml/L).',
+      'Reapply every 7–10 days during humid spore release periods.',
+    ],
+    method: 'Foliar spray until drip point.',
+    precaution: '⚠️ Mind pre-harvest interval (PHI) for fruit crops.',
+  },
+  pest_mites: {
+    steps: [
+      'Apply a registered miticide or acaricide (like abamectin or spiromesifen) per label.',
+      'Spray systemic insecticide if sucking pests are widespread across the canopy.',
+      'Rotate chemical groups to prevent mite resistance buildup.',
+    ],
+    method: 'High pressure undersides leaf spray.',
+    precaution: '⚠️ Wear protective gear. Avoid spraying when beneficial pollinators are active.',
+  },
+  deficiency: {
+    steps: [
+      'Apply Chelated Micronutrient Mixture (Zinc, Iron, Manganese, Boron) at 2-3 g/L as foliar spray.',
+      'For Nitrogen deficiency, spray 1% Urea solution (10 g/L) or apply NPK 19-19-19 water soluble fertilizer.',
+      'For Calcium deficiency (blossom end rot in tomato), foliar spray Calcium Nitrate at 3 g/L.',
+    ],
+    method: 'Early morning foliar spray for rapid leaf absorption.',
+    precaution: '⚠️ Do not exceed recommended dosage to avoid foliar fertilizer burn.',
   },
 };
 
-export function getOrganicTreatments(category = 'unknown') {
-  return ORGANIC_TREATMENTS[category] || ORGANIC_TREATMENTS.unknown;
+export function getOrganicTreatments(category = 'unknown', diseaseName = '') {
+  const name = String(diseaseName).toLowerCase();
+  
+  if (name.includes('healthy')) return DISEASE_SPECIFIC_ORGANIC.healthy;
+  if (name.includes('early blight')) return DISEASE_SPECIFIC_ORGANIC.early_blight;
+  if (name.includes('late blight')) return DISEASE_SPECIFIC_ORGANIC.late_blight;
+  if (name.includes('bacterial') || name.includes('canker') || name.includes('speck') || name.includes('greening')) {
+    return DISEASE_SPECIFIC_ORGANIC.bacterial_spot;
+  }
+  if (name.includes('powdery mildew') || name.includes('mildew')) return DISEASE_SPECIFIC_ORGANIC.powdery_mildew;
+  if (name.includes('mold') || name.includes('mould')) return DISEASE_SPECIFIC_ORGANIC.leaf_mold;
+  if (name.includes('virus') || name.includes('curl') || name.includes('mosaic')) return DISEASE_SPECIFIC_ORGANIC.virus;
+  if (name.includes('scab') || name.includes('rust') || name.includes('rot') || name.includes('black_rot')) {
+    return DISEASE_SPECIFIC_ORGANIC.scab_rust;
+  }
+  if (name.includes('mite') || name.includes('aphid') || name.includes('pest')) return DISEASE_SPECIFIC_ORGANIC.pest_mites;
+  if (name.includes('deficiency') || name.includes('chlorosis')) return DISEASE_SPECIFIC_ORGANIC.deficiency;
+
+  const cat = inferDiseaseCategory(diseaseName, category);
+  return DISEASE_SPECIFIC_ORGANIC[cat] || DISEASE_SPECIFIC_ORGANIC.early_blight;
 }
 
-export function getChemicalTreatments(category = 'unknown') {
-  return CHEMICAL_TREATMENTS[category] || CHEMICAL_TREATMENTS.unknown;
+export function getChemicalTreatments(category = 'unknown', diseaseName = '') {
+  const name = String(diseaseName).toLowerCase();
+  
+  if (name.includes('healthy')) return DISEASE_SPECIFIC_CHEMICAL.healthy;
+  if (name.includes('early blight')) return DISEASE_SPECIFIC_CHEMICAL.early_blight;
+  if (name.includes('late blight')) return DISEASE_SPECIFIC_CHEMICAL.late_blight;
+  if (name.includes('bacterial') || name.includes('canker') || name.includes('speck') || name.includes('greening')) {
+    return DISEASE_SPECIFIC_CHEMICAL.bacterial_spot;
+  }
+  if (name.includes('powdery mildew') || name.includes('mildew')) return DISEASE_SPECIFIC_CHEMICAL.powdery_mildew;
+  if (name.includes('mold') || name.includes('mould')) return DISEASE_SPECIFIC_CHEMICAL.leaf_mold;
+  if (name.includes('virus') || name.includes('curl') || name.includes('mosaic')) return DISEASE_SPECIFIC_CHEMICAL.virus;
+  if (name.includes('scab') || name.includes('rust') || name.includes('rot') || name.includes('black_rot')) {
+    return DISEASE_SPECIFIC_CHEMICAL.scab_rust;
+  }
+  if (name.includes('mite') || name.includes('aphid') || name.includes('pest')) return DISEASE_SPECIFIC_CHEMICAL.pest_mites;
+  if (name.includes('deficiency') || name.includes('chlorosis')) return DISEASE_SPECIFIC_CHEMICAL.deficiency;
+
+  const cat = inferDiseaseCategory(diseaseName, category);
+  return DISEASE_SPECIFIC_CHEMICAL[cat] || DISEASE_SPECIFIC_CHEMICAL.early_blight;
 }
 
 // ── Recovery Timeline ─────────────────────────────────────────────────
@@ -310,10 +525,41 @@ const RECOVERY_TIMELINES = {
     Moderate: { minDays: 14, maxDays: 35, milestones: [] },
     High:     { minDays: 30, maxDays: 60, milestones: [] },
   },
+  deficiency: {
+    Mild:     { minDays: 14, maxDays: 30, milestones: [
+      { day: 1,  label: 'Nutrient spray',    icon: 'flask-outline',           detail: 'Apply foliar micronutrients and organic compost.' },
+      { day: 7,  label: 'Absorption',        icon: 'sync-outline',            detail: 'Nutrients are absorbed by roots and leaves.' },
+      { day: 15, label: 'Color recovery',    icon: 'leaf-outline',             detail: 'Yellowing leaves start turning green again.' },
+      { day: 30, label: 'New flush',         icon: 'checkmark-circle-outline', detail: 'Healthy new leaf flushes emerge. Vigor restored.' },
+    ]},
+    Moderate: { minDays: 30, maxDays: 60, milestones: [] },
+    High:     { minDays: 60, maxDays: 90, milestones: [] },
+  },
+  pest: {
+    Mild:     { minDays: 7,  maxDays: 14, milestones: [
+      { day: 1,  label: 'Pest spray',        icon: 'bug-outline',             detail: 'Apply neem oil or acaricide spray.' },
+      { day: 3,  label: 'Pest reduction',    icon: 'shield-checkmark-outline', detail: 'Active pest movement and feeding should stop.' },
+      { day: 7,  label: 'Folier recovery',   icon: 'leaf-outline',             detail: 'Plants recover from feeding stress.' },
+      { day: 14, label: 'Eradication',       icon: 'checkmark-circle-outline', detail: 'Pests cleared. Monitor weekly for hatching eggs.' },
+    ]},
+    Moderate: { minDays: 14, maxDays: 28, milestones: [] },
+    High:     { minDays: 28, maxDays: 45, milestones: [] },
+  },
+  environmental: {
+    Mild:     { minDays: 5,  maxDays: 10, milestones: [
+      { day: 1,  label: 'Irrigation fix',    icon: 'water-outline',           detail: 'Increase watering frequency and add mulch.' },
+      { day: 3,  label: 'Rehydration',       icon: 'sync-outline',            detail: 'Leaves stop curling and regain turgidity.' },
+      { day: 7,  label: 'Stabilisation',     icon: 'leaf-outline',             detail: 'Leaf dropping stops. Plant adjusts to environment.' },
+      { day: 10, label: 'Vigor recovery',    icon: 'checkmark-circle-outline', detail: 'Normal growth resumes under regulated watering.' },
+    ]},
+    Moderate: { minDays: 10, maxDays: 20, milestones: [] },
+    High:     { minDays: 20, maxDays: 40, milestones: [] },
+  },
 };
 
-export function getRecoveryTimeline(category = 'unknown', severity = 'Moderate') {
-  const catData = RECOVERY_TIMELINES[category] || RECOVERY_TIMELINES.unknown;
+export function getRecoveryTimeline(category = 'unknown', severity = 'Moderate', diseaseName = '') {
+  const cat = inferDiseaseCategory(diseaseName, category);
+  const catData = RECOVERY_TIMELINES[cat] || RECOVERY_TIMELINES.fungal;
   return catData[severity] || catData.Moderate || catData.Mild || {
     minDays: 14,
     maxDays: 30,
@@ -321,86 +567,72 @@ export function getRecoveryTimeline(category = 'unknown', severity = 'Moderate')
   };
 }
 
-// ── Smart Alerts ──────────────────────────────────────────────────────
-
 /**
- * @returns {{ priority: 'info'|'warning'|'critical', title: string, message: string, icon: string }[]}
+ * getCategoryFieldNote
+ * ─────────────────────
+ * Returns ONE concise, category-specific field tip to show inline on the
+ * result screen. This replaces SmartAlerts completely.
+ *
+ * Rules:
+ *  - Returns null for healthy crops (no tip needed).
+ *  - Returns null for unknown/generic categories (nothing specific to say).
+ *  - Returns a single { title, message, icon, color } object for specific categories.
+ *  - Does NOT duplicate info already shown elsewhere:
+ *      • Severity urgency → actNowBanner
+ *      • Low confidence   → warningBox
+ *      • "Consult agronomist" disclaimer → removed (noise, not actionable)
+ *
+ * @returns {{ title: string, message: string, icon: string, color: string } | null}
  */
-export function getSmartAlerts({ diseaseName = '', category = 'unknown', severity = 'Moderate', confidence = 0.8, isHealthy = false }) {
-  if (isHealthy) {
-    return [{
-      priority: 'info',
-      title: 'Crop looks healthy!',
-      message: 'No disease signs detected. Continue routine monitoring and maintain good crop hygiene.',
-      icon: 'checkmark-circle-outline',
-    }];
+export function getCategoryFieldNote(category = 'unknown', diseaseName = '', isHealthy = false) {
+  if (isHealthy) return null;
+
+  const cat = inferDiseaseCategory(diseaseName, category);
+
+  switch (cat) {
+    case 'viral':
+      return {
+        title: 'No chemical cure',
+        message: 'Viral diseases cannot be treated with fungicides. Remove infected plants immediately and control aphid/whitefly vectors to stop further spread.',
+        icon: 'bug-outline',
+        color: theme.colors.danger,
+      };
+    case 'bacterial':
+      return {
+        title: 'Avoid wet conditions',
+        message: 'Bacterial infections spread 3× faster during rain and overhead irrigation. Switch to drip irrigation and avoid working in the crop when leaves are wet.',
+        icon: 'water-outline',
+        color: theme.colors.warning,
+      };
+    case 'fungal':
+      return {
+        title: 'Scout nearby plants',
+        message: 'Fungal spores travel by wind. Check 10–15 nearby plants for early spots within 24 hours to catch spread before it widens.',
+        icon: 'search-outline',
+        color: theme.colors.info,
+      };
+    case 'pest':
+      return {
+        title: 'Check leaf undersides',
+        message: 'Mites and aphids hide on the underside of leaves. Apply neem oil or miticide spray directly on undersides for effective control.',
+        icon: 'bug-outline',
+        color: theme.colors.warning,
+      };
+    case 'deficiency':
+      return {
+        title: 'Check soil pH first',
+        message: 'Nutrient deficiencies often occur when soil pH is wrong — even if nutrients are present. Test soil pH before applying fertilizers.',
+        icon: 'flask-outline',
+        color: theme.colors.info,
+      };
+    case 'environmental':
+      return {
+        title: 'Irrigation needed',
+        message: 'Heat or drought stress symptoms can resemble disease. Increase watering frequency and add a 5–8 cm mulch layer around the base.',
+        icon: 'thermometer-outline',
+        color: theme.colors.warning,
+      };
+    default:
+      return null;
   }
-
-  const alerts = [];
-  const confidencePercent = confidence <= 1 ? confidence * 100 : confidence;
-
-  // Low confidence alert
-  if (confidencePercent < 65) {
-    alerts.push({
-      priority: 'warning',
-      title: 'Low confidence prediction',
-      message: `The AI is only ${Math.round(confidencePercent)}% confident. Retake the photo in better light or consult a local agronomist before treatment.`,
-      icon: 'help-circle-outline',
-    });
-  }
-
-  // Severity-based alerts
-  if (severity === 'High' || severity === 'Critical') {
-    alerts.push({
-      priority: 'critical',
-      title: 'Urgent action required',
-      message: `${diseaseName || 'This disease'} at ${severity.toLowerCase()} severity can cause significant yield loss. Begin treatment immediately.`,
-      icon: 'alert-circle-outline',
-    });
-  } else if (severity === 'Moderate') {
-    alerts.push({
-      priority: 'warning',
-      title: 'Treatment recommended soon',
-      message: `Moderate ${category} infection detected. Treat within 3–5 days to prevent escalation.`,
-      icon: 'warning-outline',
-    });
-  }
-
-  // Category-specific alerts
-  if (category === 'viral') {
-    alerts.push({
-      priority: 'critical',
-      title: 'No chemical cure available',
-      message: 'Viral diseases cannot be cured with pesticides. Focus on removing infected plants and controlling insect vectors immediately.',
-      icon: 'bug-outline',
-    });
-  }
-
-  if (category === 'bacterial') {
-    alerts.push({
-      priority: 'warning',
-      title: 'Avoid wet conditions',
-      message: 'Bacterial infections spread rapidly in rain and humidity. Avoid overhead irrigation and working in wet crops.',
-      icon: 'water-outline',
-    });
-  }
-
-  if (category === 'fungal') {
-    alerts.push({
-      priority: 'info',
-      title: 'Check nearby plants',
-      message: 'Fungal spores spread via wind. Scout 10–15 nearby plants for early symptoms within the next 24 hours.',
-      icon: 'search-outline',
-    });
-  }
-
-  // Always add safety note for diseased plants
-  alerts.push({
-    priority: 'info',
-    title: 'AI screening tool',
-    message: 'This result is a screening aid. Confirm with a local agronomist or extension officer before applying chemical treatments.',
-    icon: 'information-circle-outline',
-  });
-
-  return alerts;
 }

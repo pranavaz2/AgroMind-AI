@@ -48,13 +48,13 @@ class Settings:
     app_env: str = os.getenv("APP_ENV", "development")
     api_prefix: str = os.getenv("API_PREFIX", "/api/v1")
     host: str = os.getenv("HOST", "0.0.0.0")
-    port: int = get_int_env("PORT", 8000)
+    port: int = get_int_env("PORT", 5000)
     cors_origins: str = os.getenv(
         "CORS_ORIGINS",
         "http://localhost:3000,http://localhost:8081,http://localhost:19006",
     )
 
-    ai_model_path: Path = _resolve_path("AI_MODEL_PATH", "models/leaf_disease_model.keras")
+    ai_model_path: Path = _resolve_path("AI_MODEL_PATH", "models/plant_disease_model.keras")
     ai_class_names_path: Path = _resolve_path("AI_CLASS_NAMES_PATH", "models/class_names.json")
     ai_model_metadata_path: Path = _resolve_path("AI_MODEL_METADATA_PATH", "models/model_metadata.json")
     ai_class_names: str = os.getenv(
@@ -65,7 +65,7 @@ class Settings:
     max_image_bytes: int = get_int_env("MAX_IMAGE_BYTES", 8 * 1024 * 1024)
     top_k_predictions: int = get_int_env("TOP_K_PREDICTIONS", 5)
     enable_model_warmup: bool = get_bool_env("ENABLE_MODEL_WARMUP", True)
-    enable_demo_fallback: bool = get_bool_env("ENABLE_DEMO_FALLBACK", True)
+    enable_demo_fallback: bool = get_bool_env("ENABLE_DEMO_FALLBACK", False)
 
     # Database
     database_url: str = os.getenv("DATABASE_URL", "")
@@ -82,10 +82,22 @@ class Settings:
     # Gemini AI
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "")
 
+    # Custom AI Keys
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+    groq_api_key: str = os.getenv("GROQ_API_KEY", "")
+
     # OpenWeatherMap
     openweather_api_key: str = os.getenv("OPENWEATHER_API_KEY", "")
 
     def __post_init__(self):
+        if self.is_production and (
+            not self.jwt_secret
+            or self.jwt_secret == "changeme"
+            or len(self.jwt_secret) < 32
+        ):
+            raise RuntimeError(
+                "JWT_SECRET must be set to a strong secret in production."
+            )
         print(f"[SETTINGS] Resolved AI_MODEL_PATH: {self.ai_model_path} (exists: {self.ai_model_path.exists()})", flush=True)
         print(f"[SETTINGS] Resolved AI_CLASS_NAMES_PATH: {self.ai_class_names_path} (exists: {self.ai_class_names_path.exists()})", flush=True)
         print(f"[SETTINGS] Resolved AI_MODEL_METADATA_PATH: {self.ai_model_metadata_path} (exists: {self.ai_model_metadata_path.exists()})", flush=True)

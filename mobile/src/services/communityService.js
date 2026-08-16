@@ -6,11 +6,12 @@ function appendIfPresent(formData, key, value) {
   }
 }
 
-export async function getCommunityFeed({ cursor, type } = {}) {
+export async function getCommunityFeed({ cursor, type, search } = {}) {
   const response = await apiClient.get('/community', {
     params: {
       cursor,
       type: type === 'ALL' ? undefined : type,
+      search: search?.trim() || undefined,
     },
   });
 

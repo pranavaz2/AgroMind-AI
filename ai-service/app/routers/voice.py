@@ -67,13 +67,73 @@ def _is_retryable(err: Exception) -> bool:
 
 async def _gemini_generate(client, payload: dict) -> str:
     try:
-        resp = client.models.generate_content(model=MODEL_PRIMARY, **payload)
+        resp = await client.aio.models.generate_content(model=MODEL_PRIMARY, **payload)
         return resp.text
     except Exception as err:
         if _is_retryable(err):
-            resp = client.models.generate_content(model=MODEL_FALLBACK, **payload)
+            resp = await client.aio.models.generate_content(model=MODEL_FALLBACK, **payload)
             return resp.text
         raise
+
+
+async def _llm_generate_answer(client, prompt_text: str) -> str:
+    # 1. Try OpenAI if API key is provided
+    if settings.openai_api_key:
+        try:
+            headers = {
+                "Authorization": f"Bearer {settings.openai_api_key}",
+                "Content-Type": "application/json"
+            }
+            payload = {
+                "model": "gpt-4o-mini",
+                "messages": [
+                    {"role": "system", "content": "You are a professional farming advisor assistant."},
+                    {"role": "user", "content": prompt_text}
+                ],
+                "response_format": {"type": "json_object"}
+            }
+            async with httpx.AsyncClient(timeout=20.0) as http_client:
+                r = await http_client.post("https://api.openai.com/v1/chat/completions", json=payload, headers=headers)
+                r.raise_for_status()
+                res_data = r.json()
+                content = res_data["choices"][0]["message"]["content"]
+                if content:
+                    print("[LLM Service] Answer generated using OpenAI GPT-4o-mini")
+                    return content
+        except Exception as err:
+            print(f"[LLM Service] OpenAI generation failed, trying fallback: {err}")
+
+    # 2. Try Groq if API key is provided
+    if settings.groq_api_key:
+        try:
+            headers = {
+                "Authorization": f"Bearer {settings.groq_api_key}",
+                "Content-Type": "application/json"
+            }
+            payload = {
+                "model": "llama-3.1-8b-instant",
+                "messages": [
+                    {"role": "system", "content": "You are a professional farming advisor assistant."},
+                    {"role": "user", "content": prompt_text}
+                ],
+                "response_format": {"type": "json_object"}
+            }
+            async with httpx.AsyncClient(timeout=15.0) as http_client:
+                r = await http_client.post("https://api.groq.com/openai/v1/chat/completions", json=payload, headers=headers)
+                r.raise_for_status()
+                res_data = r.json()
+                content = res_data["choices"][0]["message"]["content"]
+                if content:
+                    print("[LLM Service] Answer generated using Groq Llama-3.1")
+                    return content
+        except Exception as err:
+            print(f"[LLM Service] Groq generation failed, trying fallback: {err}")
+
+    # 3. Fallback to Gemini
+    print("[LLM Service] Calling Gemini for answer generation")
+    return await _gemini_generate(client, {
+        "contents": [{"role": "user", "parts": [{"text": prompt_text}]}]
+    })
 
 
 def _fmt_message(msg: AssistantMessage) -> dict:
@@ -259,9 +319,7 @@ Return ONLY valid JSON:
 }}"""
 
     try:
-        raw = await _gemini_generate(client, {
-            "contents": [{"role": "user", "parts": [{"text": prompt_text}]}]
-        })
+        raw = await _llm_generate_answer(client, prompt_text)
     except Exception as err:
         raise HTTPException(502, f"AI assistant failed: {str(err)[:120]}")
 
@@ -319,8 +377,12 @@ Return ONLY valid JSON:
 @router.post("/ask")
 async def ask_by_voice(
     audio: UploadFile = File(None),
-    location: str = Form(None),
+    locationLabel: str = Form(None),
+    latitude: float = Form(None),
+    longitude: float = Form(None),
+    conversationId: str = Form(None),
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     client = _get_gemini()
 
@@ -341,7 +403,7 @@ async def ask_by_voice(
             "contents": [{
                 "role": "user",
                 "parts": [
-                    {"inlineData": {"data": audio_b64, "mimeType": mime_type}},
+                    {"inline_data": {"data": audio_b64, "mime_type": mime_type}},
                     {"text": 'Transcribe this farmer\'s voice question. Detect the language.\nReturn ONLY valid JSON:\n{\n  "transcript": "exact spoken question",\n  "language": "english|malayalam|hindi|other"\n}'},
                 ],
             }],
@@ -359,30 +421,74 @@ async def ask_by_voice(
 
     transcript = speech.get("transcript", "").strip()
     lang = speech.get("language", "english")
+    print(f"[Voice API] Transcribed question: '{transcript}' (Detected Language: {lang})")
 
     if not transcript:
         raise HTTPException(422, "Could not understand the recording. Please try again.")
 
-    location_label = location or "not provided"
+    # ── Database Sync: Get or Create Conversation ─────────────────────
+    if conversationId:
+        convo = db.query(AssistantConversation).filter(
+            AssistantConversation.id == conversationId,
+            AssistantConversation.user_id == current_user.id,
+        ).first()
+        if not convo:
+            raise HTTPException(404, "Conversation not found.")
+    else:
+        title = transcript[:58] or "Farming voice chat"
+        convo = AssistantConversation(user_id=current_user.id, title=title)
+        db.add(convo)
+        db.commit()
+        db.refresh(convo)
+
+    # Fetch recent messages for memory
+    recent = (
+        db.query(AssistantMessage)
+        .filter(AssistantMessage.conversation_id == convo.id)
+        .order_by(AssistantMessage.created_at.desc())
+        .limit(6)
+        .all()
+    )
+    recent.reverse()
+
+    # Weather context
+    weather = None
+    if latitude is not None and longitude is not None:
+        weather = await _get_weather_context(float(latitude), float(longitude))
+
+    # Save User message to database
+    location_meta = {"label": locationLabel, "latitude": latitude, "longitude": longitude} if locationLabel else None
+    user_msg = AssistantMessage(
+        conversation_id=convo.id,
+        role="USER",
+        content=transcript,
+        msg_metadata={"language": lang, "location": location_meta, "weather": weather},
+    )
+    db.add(user_msg)
+    db.commit()
+    db.refresh(user_msg)
 
     # Answer the question
     voice_prompt = f"""{VOICE_PROMPT}
 
 Detected language: {lang}
-Farmer location: {location_label}
+Farmer location: {locationLabel or 'not provided'}
+Live weather context: {json.dumps(weather) if weather else 'not available'}
+Conversation memory summary: {convo.memory_summary or 'none yet'}
+Recent conversation history: {json.dumps([{'role': m.role, 'content': m.content} for m in recent])}
+
 Question: {transcript}
 
 Return ONLY valid JSON:
 {{
   "answer": "short spoken answer for the farmer",
   "suggestions": ["next step 1", "next step 2", "next step 3"],
+  "memorySummary": "short updated memory of important farmer context and advice so far",
   "language": "{lang}"
 }}"""
 
     try:
-        raw2 = await _gemini_generate(client, {
-            "contents": [{"role": "user", "parts": [{"text": voice_prompt}]}]
-        })
+        raw2 = await _llm_generate_answer(client, voice_prompt)
     except Exception as err:
         raise HTTPException(502, f"AI assistant failed: {str(err)[:120]}")
 
@@ -394,9 +500,40 @@ Return ONLY valid JSON:
     except json.JSONDecodeError:
         raise HTTPException(502, "AI assistant returned an invalid response.")
 
+    answer = ai.get("answer", "").strip() or "I could not prepare a voice reply. Please try again."
+    suggestions = ai.get("suggestions", [])[:3] if isinstance(ai.get("suggestions"), list) else []
+    memory_summary = ai.get("memorySummary") or convo.memory_summary
+
+    # Save Assistant message to database
+    ai_msg = AssistantMessage(
+        conversation_id=convo.id,
+        role="ASSISTANT",
+        content=answer,
+        msg_metadata={"category": "general", "suggestedActions": suggestions, "language": lang},
+    )
+    db.add(ai_msg)
+
+    # Update conversation metadata
+    from datetime import datetime
+    new_title = convo.title if convo.title != "Farming voice chat" else transcript[:58]
+    convo.memory_summary = memory_summary
+    convo.last_message_at = datetime.utcnow()
+    convo.title = new_title
+    db.commit()
+
+    db.refresh(ai_msg)
+    db.refresh(convo)
+
     return {"success": True, "message": "Voice assistant response ready.", "data": {
+        "conversation": {
+            "id": str(convo.id),
+            "title": convo.title,
+            "memorySummary": convo.memory_summary,
+            "lastMessageAt": convo.last_message_at.isoformat() if convo.last_message_at else None,
+        },
+        "messages": [_fmt_message(user_msg), _fmt_message(ai_msg)],
         "transcript": transcript,
-        "answer": ai.get("answer", "").strip() or "I could not prepare an answer. Please ask again.",
-        "suggestions": ai.get("suggestions", [])[:3] if isinstance(ai.get("suggestions"), list) else [],
+        "answer": answer,
+        "suggestions": suggestions,
         "language": ai.get("language", lang),
     }}

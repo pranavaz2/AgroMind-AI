@@ -3,11 +3,13 @@ export const ROOT_ROUTES = {
   AUTH: 'Auth',
   MAIN: 'Main',
   RESULT: 'Result',
+  RESULT_DETAIL: 'ResultDetail',
 };
 
 export const AUTH_ROUTES = {
   LOGIN: 'Login',
   SIGNUP: 'Signup',
+  FORGOT_PASSWORD: 'ForgotPassword',
 };
 
 export const MAIN_ROUTES = {

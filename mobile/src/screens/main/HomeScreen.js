@@ -24,6 +24,7 @@ import { getCurrentWeather } from '../../services/weatherService';
 import { getStoredLocation, saveCurrentLocation, saveManualLocation } from '../../services/locationService';
 import { scheduleWeatherAlerts, triggerBackendWeatherAlerts } from '../../services/notificationService';
 import { useDrawer } from '../../context/DrawerContext';
+import { getTreatmentItems, getPendingTreatmentItems } from '../../services/treatmentTrackingService';
 
 function getGreetingKey() {
   const hour = new Date().getHours();
@@ -32,8 +33,41 @@ function getGreetingKey() {
   return 'home.greetingEvening';
 }
 
+// Converts raw AI names like 'Lemon___Citrus_Canker' → 'Lemon Citrus Canker'
+function cleanDiseaseName(name) {
+  return String(name || '').replace(/_+/g, ' ').replace(/ {2,}/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
+}
+
+function buildDailyAdvice(weather, pendingTreatments, recentScans) {
+  if (pendingTreatments.length > 0) {
+    const t = pendingTreatments[0];
+    return {
+      title: `Follow up: ${cleanDiseaseName(t.diseaseName)}`,
+      body: t.actionPlan?.doToday?.[0] || 'Complete the pending treatment and schedule a follow-up scan.',
+      icon: 'medkit-outline',
+      color: theme.colors.warning,
+    };
+  }
+  const recentIssue = recentScans.find(s => !s.analysis?.isHealthy);
+  if (recentIssue) {
+    const crop = cleanDiseaseName(recentIssue.analysis?.displayName || recentIssue.cropName);
+    return {
+      title: 'Check treated plants again',
+      body: `Recent ${crop || 'crop'} issue found. Inspect nearby leaves and rescan if symptoms spread.`,
+      icon: 'leaf-outline',
+      color: theme.colors.info,
+    };
+  }
+  const temp = Number(weather?.temperature || 0);
+  const humid = Number(weather?.humidity || 0);
+  if (humid >= 80) return { title: 'High fungal risk today', body: 'Humidity is high. Inspect lower leaves for early spots or mould.', icon: 'bug-outline', color: theme.colors.warning };
+  if (temp > 38) return { title: 'Heat stress alert', body: 'High temperature detected. Irrigate early morning or evening only.', icon: 'flame-outline', color: theme.colors.danger };
+  return { title: 'Good day for field work', body: 'Weather is suitable for scouting, light pruning, and routine crop care.', icon: 'checkmark-circle-outline', color: theme.colors.primary };
+}
+
+// Community replaces Scan in quick actions — Quick Scan CTA already handles scanning
 const quickActions = [
-  { id: 'scan', icon: 'scan', labelKey: 'home.scanLeaf', color: theme.colors.primary, route: MAIN_ROUTES.SCAN },
+  { id: 'community', icon: 'people-outline', labelKey: 'home.community', color: theme.colors.warning, route: MAIN_ROUTES.COMMUNITY },
   { id: 'history', icon: 'time-outline', labelKey: 'home.history', color: theme.colors.info, route: MAIN_ROUTES.HISTORY },
 ];
 
@@ -71,6 +105,9 @@ export default function HomeScreen({ navigation }) {
   const [manualLocationQuery, setManualLocationQuery] = useState('');
   const [manualLocationError, setManualLocationError] = useState('');
   const [isManualLocationLoading, setIsManualLocationLoading] = useState(false);
+  const [recentScans, setRecentScans] = useState([]);
+  const [pendingTreatments, setPendingTreatments] = useState([]);
+  const [completedTreatmentCount, setCompletedTreatmentCount] = useState(0);
   const lastWeatherAlertRef = useRef('');
 
   const loadWeather = useCallback(async ({ forceGps = false } = {}) => {
@@ -158,6 +195,14 @@ export default function HomeScreen({ navigation }) {
       const scans = scanData.status === 'fulfilled' ? (scanData.value?.scans || []) : [];
       const farms = farmData.status === 'fulfilled' ? (farmData.value?.farms || []) : [];
       setStats({ scans: scans.length, farms: farms.length });
+      setRecentScans(scans.slice(0, 3));
+
+      const [pending, tracked] = await Promise.all([
+        getPendingTreatmentItems().catch(() => []),
+        getTreatmentItems().catch(() => []),
+      ]);
+      setPendingTreatments(pending);
+      setCompletedTreatmentCount(tracked.filter(i => i.status === 'COMPLETED').length);
     } catch { /* silently fail */ }
     setIsLoading(false);
   }, []);
@@ -172,6 +217,7 @@ export default function HomeScreen({ navigation }) {
   }, [loadDashboard, loadWeather]);
 
   const weatherAccent = getWeatherAccent(weather);
+  const dailyAdvice = buildDailyAdvice(weather, pendingTreatments, recentScans);
 
   return (
     <ScreenContainer padded={false}>
@@ -260,6 +306,95 @@ export default function HomeScreen({ navigation }) {
               <Text style={styles.quickActionLabel}>{t(action.labelKey)}</Text>
             </TouchableOpacity>
           ))}
+        </View>
+
+        {/* Today's farm advice */}
+        <View style={styles.todayCard}>
+          <LinearGradient
+            colors={[`${dailyAdvice.color}20`, theme.colors.surface]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.todayHeader}>
+            <View style={[styles.todayIcon, { backgroundColor: `${dailyAdvice.color}18` }]}>
+              <Ionicons name={dailyAdvice.icon} size={20} color={dailyAdvice.color} />
+            </View>
+            <View style={styles.todayTextBlock}>
+              <Text style={styles.todayLabel}>TODAY'S FARM ADVICE</Text>
+              <Text style={styles.todayTitle}>{dailyAdvice.title}</Text>
+              <Text style={styles.todayBody}>{dailyAdvice.body}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Pending reminders */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionLabel}>PENDING REMINDERS</Text>
+              <Text style={styles.sectionTitle}>
+                {pendingTreatments.length
+                  ? `${pendingTreatments.length} treatment follow-up${pendingTreatments.length === 1 ? '' : 's'}`
+                  : 'No urgent treatment pending'}
+              </Text>
+            </View>
+            {completedTreatmentCount > 0 && (
+              <View style={styles.donePill}>
+                <Ionicons name="checkmark-done-outline" size={13} color={theme.colors.success} />
+                <Text style={styles.donePillText}>{completedTreatmentCount} done</Text>
+              </View>
+            )}
+          </View>
+          {pendingTreatments.slice(0, 2).map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={styles.rowItem}
+              onPress={() => navigation.navigate(MAIN_ROUTES.SCAN)}
+              activeOpacity={0.82}
+            >
+              <Ionicons name="alarm-outline" size={17} color={theme.colors.warning} />
+              <View style={styles.rowTextBlock}>
+                <Text style={styles.rowTitle}>{cleanDiseaseName(item.diseaseName)}</Text>
+                <Text style={styles.rowSub}>{item.actionPlan?.rescan || 'Rescan after treatment to track recovery.'}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={theme.colors.textMuted} />
+            </TouchableOpacity>
+          ))}
+          {!pendingTreatments.length && (
+            <Text style={styles.emptyText}>Treatment follow-ups will appear here after scanning.</Text>
+          )}
+        </View>
+
+        {/* Recent activity */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.sectionLabel}>RECENT ACTIVITY</Text>
+              <Text style={styles.sectionTitle}>Scans and farm updates</Text>
+            </View>
+            <TouchableOpacity onPress={() => navigation.navigate(MAIN_ROUTES.HISTORY)} activeOpacity={0.8}>
+              <Text style={styles.viewAllText}>View all</Text>
+            </TouchableOpacity>
+          </View>
+          {recentScans.length ? recentScans.map((scan) => (
+            <View key={scan.id || scan.createdAt} style={styles.rowItem}>
+              <Ionicons
+                name={scan.analysis?.isHealthy ? 'checkmark-circle-outline' : 'warning-outline'}
+                size={17}
+                color={scan.analysis?.isHealthy ? theme.colors.success : theme.colors.warning}
+              />
+              <View style={styles.rowTextBlock}>
+                <Text style={styles.rowTitle}>{scan.analysis?.displayName || cleanDiseaseName(scan.cropName) || 'Crop scan'}</Text>
+                <Text style={styles.rowSub}>
+                  {scan.createdAt ? new Date(scan.createdAt).toLocaleDateString() : 'Recent'}
+                  {scan.confidence ? ` · ${Math.round(Number(scan.confidence) * 100)}% match` : ''}
+                </Text>
+              </View>
+            </View>
+          )) : (
+            <Text style={styles.emptyText}>Your latest scans will appear here after analysis.</Text>
+          )}
         </View>
 
         {/* Weather card */}
@@ -475,6 +610,39 @@ const styles = StyleSheet.create({
     padding: theme.spacing.lg,
     paddingBottom: theme.layout.tabBarBottomPadding,
   },
+
+  // ── Today's Farm Advice ──
+  todayCard: {
+    overflow: 'hidden',
+    marginTop: theme.spacing.xl,
+    marginBottom: theme.spacing.md,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSubtle,
+  },
+  todayHeader: { flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' },
+  todayIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  todayTextBlock: { flex: 1 },
+  todayLabel: { color: theme.colors.textMuted, fontSize: theme.typography.size.xs, fontWeight: theme.typography.weight.heavy, letterSpacing: theme.typography.letterSpacing.wide, marginBottom: 3 },
+  todayTitle: { color: theme.colors.text, fontSize: theme.typography.size.md, fontWeight: theme.typography.weight.black, lineHeight: theme.typography.lineHeight.md },
+  todayBody: { marginTop: theme.spacing.xxs, color: theme.colors.textSecondary, fontSize: theme.typography.size.sm, lineHeight: theme.typography.lineHeight.sm },
+
+  // ── Section cards ──
+  sectionCard: { marginBottom: theme.spacing.md, padding: theme.spacing.md, borderRadius: theme.radius.lg, backgroundColor: theme.colors.surface, borderWidth: 1, borderColor: theme.colors.borderSubtle },
+  sectionHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: theme.spacing.md, marginBottom: theme.spacing.sm },
+  sectionLabel: { color: theme.colors.textMuted, fontSize: theme.typography.size.xs, fontWeight: theme.typography.weight.heavy, letterSpacing: theme.typography.letterSpacing.wide },
+  sectionTitle: { marginTop: 3, color: theme.colors.text, fontSize: theme.typography.size.md, fontWeight: theme.typography.weight.black },
+  donePill: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: theme.spacing.sm, paddingVertical: 3, borderRadius: theme.radius.round, backgroundColor: theme.colors.successSoft },
+  donePillText: { color: theme.colors.success, fontSize: theme.typography.size.xs, fontWeight: theme.typography.weight.bold },
+  rowItem: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingVertical: theme.spacing.sm, borderTopWidth: 1, borderTopColor: theme.colors.borderSubtle },
+  rowTextBlock: { flex: 1 },
+  rowTitle: { color: theme.colors.textSecondary, fontSize: theme.typography.size.sm, fontWeight: theme.typography.weight.bold },
+  rowSub: { marginTop: 2, color: theme.colors.textMuted, fontSize: theme.typography.size.xs, lineHeight: 16 },
+  viewAllText: { color: theme.colors.primary, fontSize: theme.typography.size.sm, fontWeight: theme.typography.weight.bold },
+  emptyText: { marginTop: theme.spacing.xs, color: theme.colors.textMuted, fontSize: theme.typography.size.sm, lineHeight: theme.typography.lineHeight.sm },
+
   header: {
     flexDirection: 'row',
     alignItems: 'center',

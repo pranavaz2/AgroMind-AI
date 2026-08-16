@@ -49,6 +49,7 @@ import { theme } from '../constants/theme';
 import { useAuth } from '../context/AuthContext';
 import SplashScreen from '../screens/SplashScreen';
 import ResultScreen from '../screens/main/ResultScreen';
+import ResultDetailScreen from '../screens/main/ResultDetailScreen';
 import AuthNavigator from './AuthNavigator';
 import DrawerNavigator from './DrawerNavigator';
 import FeedbackScreen from '../screens/drawer/FeedbackScreen';
@@ -89,14 +90,8 @@ export default function AppNavigator() {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          // Fade animation when switching between auth states.
-          // This gives a smooth, cinematic transition when:
-          //   - Splash disappears → Login appears
-          //   - Login disappears → Home appears (after successful login)
-          //   - Home disappears → Login appears (after logout)
           animation: 'fade',
-          // Make the fade feel natural, not instant.
-          animationDuration: 350,
+          animationDuration: 320,
         }}
       >
         {isLoading ? (
@@ -124,26 +119,34 @@ export default function AppNavigator() {
               name={ROOT_ROUTES.RESULT}
               component={ResultScreen}
               options={{
-                // Slide up from bottom — gives a "modal" feel.
-                // The user can swipe down to dismiss on iOS.
                 animation: 'slide_from_bottom',
-                // Slightly faster for detail screens.
-                animationDuration: 280,
-                // Allow swipe-to-go-back gesture on iOS.
+                animationDuration: 320,
                 gestureEnabled: true,
+                gestureDirection: 'vertical',
+                customAnimationOnGesture: true,
               }}
             />
-            <Stack.Screen name="Feedback" component={FeedbackScreen} />
-            <Stack.Screen name="HelpCentre" component={HelpCentreScreen} />
-            <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} />
-            <Stack.Screen name="TermsConditions" component={TermsConditionsScreen} />
-            <Stack.Screen name="About" component={AboutScreen} />
-            <Stack.Screen name="Refer" component={ReferScreen} />
-            <Stack.Screen name="ContactSupport" component={ContactSupportScreen} />
-            <Stack.Screen name="RateApp" component={RateAppScreen} />
-            <Stack.Screen name="Settings" component={SettingsScreen} />
-            <Stack.Screen name="Community" component={CommunityScreen} />
-            <Stack.Screen name="History" component={HistoryScreen} />
+            <Stack.Screen
+              name={ROOT_ROUTES.RESULT_DETAIL}
+              component={ResultDetailScreen}
+              options={{
+                animation: 'slide_from_right',
+                animationDuration: 300,
+                gestureEnabled: true,
+                customAnimationOnGesture: true,
+              }}
+            />
+            <Stack.Screen name="Feedback" component={FeedbackScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="HelpCentre" component={HelpCentreScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="PrivacyPolicy" component={PrivacyPolicyScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="TermsConditions" component={TermsConditionsScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="About" component={AboutScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="Refer" component={ReferScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="ContactSupport" component={ContactSupportScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="RateApp" component={RateAppScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="Settings" component={SettingsScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="Community" component={CommunityScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
+            <Stack.Screen name="History" component={HistoryScreen} options={{ animation: 'slide_from_right', animationDuration: 300, gestureEnabled: true, customAnimationOnGesture: true }} />
           </>
         ) : (
           // ── UNAUTHENTICATED STATE ─────────────────────────────────

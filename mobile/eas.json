@@ -7,15 +7,13 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://10.242.125.15:5000/api/v1",
-        "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
+        "EXPO_PUBLIC_API_URL": "http://10.242.125.15:5000/api/v1"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://10.242.125.15:5000/api/v1",
-        "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
+        "EXPO_PUBLIC_API_URL": "http://10.242.125.15:5000/api/v1"
       }
     },
     "production": {
@@ -23,8 +21,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://agromind-ai.mhserver.dpdns.org/api/v1",
-        "EXPO_PUBLIC_ENABLE_OFFLINE_MODE": "false"
+        "EXPO_PUBLIC_API_URL": "https://agromind-ai.mhserver.dpdns.org/api/v1"
       }
     }
   },

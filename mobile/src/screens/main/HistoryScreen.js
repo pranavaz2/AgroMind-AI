@@ -15,6 +15,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   FlatList,
   Image,
   RefreshControl,
@@ -30,71 +31,123 @@ import ScreenContainer from '../../components/ScreenContainer';
 import { useLanguage } from '../../context/LanguageContext';
 import { ROOT_ROUTES } from '../../constants/routes';
 import { theme } from '../../constants/theme';
-import { getUserScans } from '../../services/scanService';
-
-const severityColors = {
-  None: theme.colors.success,
-  Low: theme.colors.success,
-  Moderate: theme.colors.warning,
-  High: theme.colors.danger,
-  Critical: theme.colors.danger,
-};
+import { deleteScan, getUserScans } from '../../services/scanService';
+import { severityColors } from '../../constants/severity';
 
 export default function HistoryScreen({ navigation }) {
   const { t } = useLanguage();
   const [scans, setScans] = useState([]);
-  const [filteredScans, setFilteredScans] = useState([]);
+  const [totalScans, setTotalScans] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isMoreLoading, setIsMoreLoading] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState('');
+  const LIMIT = 15;
+
+  // Debounce the search query to prevent hammering the API on every keystroke
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchQuery(searchQuery);
+    }, 400);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
 
   // Fetch scans from the backend.
-  async function fetchScans(showRefresh = false) {
-    if (showRefresh) setIsRefreshing(true);
-    else setIsLoading(true);
-    setError('');
+  async function fetchScans(isRefresh = false, searchVal = debouncedSearchQuery) {
+    if (isRefresh) {
+      setIsRefreshing(true);
+      setError('');
+    } else if (offset === 0) {
+      setIsLoading(true);
+      setError('');
+    } else {
+      setIsMoreLoading(true);
+    }
+
     try {
-      const data = await getUserScans();
+      const currentOffset = isRefresh ? 0 : offset;
+      const data = await getUserScans({
+        search: searchVal,
+        limit: LIMIT,
+        offset: currentOffset,
+      });
+
       const scanList = data?.scans || [];
-      setScans(scanList);
-      setFilteredScans(scanList);
+      if (isRefresh || currentOffset === 0) {
+        setScans(scanList);
+        setOffset(scanList.length);
+      } else {
+        setScans((prev) => [...prev, ...scanList]);
+        setOffset((prev) => prev + scanList.length);
+      }
+      setTotalScans(data?.total || 0);
+      setHasMore(data?.hasMore || false);
     } catch (err) {
       setError(err.message || 'Failed to load scan history.');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
+      setIsMoreLoading(false);
     }
   }
 
-  // Refresh when the screen comes into focus (e.g., after a new scan).
+  // Refresh when the screen comes into focus or search query is debounced.
   useFocusEffect(
     useCallback(() => {
-      fetchScans();
-    }, [])
+      setOffset(0);
+      fetchScans(true);
+    }, [debouncedSearchQuery])
   );
 
-  // Filter scans when search query changes.
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredScans(scans);
-      return;
-    }
-    const q = searchQuery.toLowerCase();
-    setFilteredScans(
-      scans.filter(
-        (s) =>
-          s.diseaseName?.toLowerCase().includes(q) ||
-          s.cropName?.toLowerCase().includes(q)
-      )
+  // Load next page of scans.
+  function loadMore() {
+    if (isMoreLoading || !hasMore) return;
+    fetchScans(false);
+  }
+
+  // Confirm delete scan.
+  function confirmDelete(scanId) {
+    Alert.alert(
+      'Delete Scan',
+      'Are you sure you want to delete this scan from your history?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => handleDelete(scanId),
+        },
+      ]
     );
-  }, [searchQuery, scans]);
+  }
+
+  // Delete scan from server.
+  async function handleDelete(scanId) {
+    try {
+      await deleteScan(scanId);
+      setOffset(0);
+      fetchScans(true);
+    } catch (err) {
+      Alert.alert('Error', err.message || 'Could not delete scan.');
+    }
+  }
 
   function handleScanPress(scan) {
     navigation.navigate(ROOT_ROUTES.RESULT, {
       imageUri: scan.imageUrl,
-      scanData: { scan, analysis: scan },
+      scanData: { scan, analysis: scan.analysis || {} },
     });
+  }
+
+  function formatConfidence(confidenceValue) {
+    const numeric = Number(confidenceValue);
+    if (!Number.isFinite(numeric)) return null;
+    const percent = numeric <= 1 ? numeric * 100 : numeric;
+    return `${Math.round(percent)}% match`;
   }
 
   function formatDate(dateString) {
@@ -119,13 +172,17 @@ export default function HistoryScreen({ navigation }) {
 
   // ── Render a single scan card ──────────────────────────────────────
   function renderScanCard({ item }) {
-    const sevColor = severityColors[item.severity] || theme.colors.textMuted;
+    const analysis = item.analysis || {};
+    const severity = item.severity || analysis.severity;
+    const confidenceLabel = formatConfidence(item.confidence ?? analysis.confidence);
+    const sevColor = severityColors[severity] || theme.colors.textMuted;
 
     return (
       <TouchableOpacity
         style={styles.card}
         activeOpacity={0.8}
         onPress={() => handleScanPress(item)}
+        onLongPress={() => confirmDelete(item.id)}
       >
         {/* Thumbnail */}
         <View style={styles.cardImageBox}>
@@ -145,15 +202,15 @@ export default function HistoryScreen({ navigation }) {
           </Text>
           <Text style={styles.cardDate}>{formatDate(item.createdAt)}</Text>
           <View style={styles.cardBadgeRow}>
-            {item.severity && (
+            {severity && (
               <View style={[styles.severityBadge, { backgroundColor: `${sevColor}20`, borderColor: sevColor }]}>
                 <View style={[styles.severityDot, { backgroundColor: sevColor }]} />
-                <Text style={[styles.severityBadgeText, { color: sevColor }]}>{item.severity}</Text>
+                <Text style={[styles.severityBadgeText, { color: sevColor }]}>{severity}</Text>
               </View>
             )}
-            {item.confidence && (
+            {confidenceLabel && (
               <Text style={styles.confidenceText}>
-                {Math.round(item.confidence)}% match
+                {confidenceLabel}
               </Text>
             )}
           </View>
@@ -207,7 +264,7 @@ export default function HistoryScreen({ navigation }) {
           </View>
           <Text style={styles.title}>Past Results</Text>
           <Text style={styles.subtitle}>
-            {scans.length} {scans.length === 1 ? 'scan' : 'scans'} recorded
+            {totalScans} {totalScans === 1 ? 'scan' : 'scans'} recorded
           </Text>
         </View>
 
@@ -246,12 +303,21 @@ export default function HistoryScreen({ navigation }) {
           </View>
         ) : (
           <FlatList
-            data={filteredScans}
+            data={scans}
             keyExtractor={(item) => item.id}
             renderItem={renderScanCard}
             contentContainerStyle={styles.listContent}
             showsVerticalScrollIndicator={false}
             ListEmptyComponent={<EmptyState />}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.3}
+            ListFooterComponent={
+              isMoreLoading ? (
+                <View style={{ paddingVertical: 16 }}>
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                </View>
+              ) : null
+            }
             refreshControl={
               <RefreshControl
                 refreshing={isRefreshing}

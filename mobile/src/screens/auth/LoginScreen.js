@@ -134,6 +134,16 @@ export default function LoginScreen({ navigation }) {
                 {errors.password}
               </HelperText>
 
+              {/* Forgot password link */}
+              <TouchableOpacity
+                onPress={() => navigation.navigate(AUTH_ROUTES.FORGOT_PASSWORD)}
+                disabled={isSubmitting}
+                style={styles.forgotPasswordContainer}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.forgotPasswordText}>Forgot password?</Text>
+              </TouchableOpacity>
+
               {/* Login button */}
               <TouchableOpacity
                 onPress={handleLogin}
@@ -285,5 +295,16 @@ const styles = StyleSheet.create({
   },
   snackbar: {
     backgroundColor: theme.colors.danger,
+  },
+  forgotPasswordContainer: {
+    alignSelf: 'flex-end',
+    marginTop: -theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+    paddingVertical: 4,
+  },
+  forgotPasswordText: {
+    color: theme.colors.primary,
+    fontSize: theme.typography.size.sm,
+    fontWeight: theme.typography.weight.bold,
   },
 });

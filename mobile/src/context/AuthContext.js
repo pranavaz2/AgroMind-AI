@@ -31,6 +31,7 @@ import {
   registerUser,
   loginUser,
   getMe,
+  updateProfile,
 } from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -92,8 +93,7 @@ export function AuthProvider({ children }) {
 
   // ── Edit Profile ──────────────────────────────────────────────────
   async function editProfile(data) {
-    const { user: updatedUser } = await import('../services/authService')
-      .then((mod) => mod.updateProfile(data));
+    const { user: updatedUser } = await updateProfile(data);
     setUser(updatedUser);
     return updatedUser;
   }
